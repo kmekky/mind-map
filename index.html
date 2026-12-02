@@ -5,15 +5,15 @@
 <style>html,body{margin:0;background:#f4f5f0}body{min-height:100dvh}#app{display:block}</style></head>
 <body><div id="app"></div>
 <script>
-/* Mind Map tool V1. One app, mounted in a shadow root. opts: {css, load(), save(json), standalone, height, onLang(lang)} */
+/* Mind Map tool V2. One app, mounted in a shadow root. opts: {css, load(), save(json), standalone, height, onLang(lang)} */
 (function (G) {
 'use strict';
 var PAL = ['#1f6f6b', '#c9871f', '#b8453a', '#4a6fa5', '#7a5aa6', '#3f8f4f', '#c2578a', '#6b7280'];
 var I = {
  ar: {
-  app: 'خريطة ذهنية', credit: 'صُنع لكريم مكي', ver: 'الإصدار 1', saved: 'يُحفظ تلقائياً على هذا الجهاز',
+  app: 'خريطة ذهنية', credit: 'صُنع لكريم مكي', ver: 'الإصدار 2', saved: 'يُحفظ تلقائياً على هذا الجهاز',
   addChild: 'فرع', addSib: 'شقيق', edit: 'تحرير', del: 'حذف', collapse: 'طي/فتح', undo: 'تراجع', redo: 'إعادة',
-  zin: 'تكبير', zout: 'تصغير', fit: 'ملاءمة', search: 'بحث في العقد', theme: 'المظهر', t_auto: 'تلقائي', t_light: 'نهاري', t_dark: 'ليلي',
+  zin: 'تكبير', zout: 'تصغير', fit: 'ملاءمة', search: 'بحث في العقد', theme: 'المظهر', t_auto: 'تلقائي', t_light: 'نهاري', t_dark: 'ليلي', t_paper: 'ورقي', tab_index: 'الفهرس', idxEmpty: 'لا توجد عقد', idxHint: 'المس عقدة للانتقال إليها على الخريطة', idxFold: 'طي/فتح الفرع', idxBr: 'فروع', 
   tab_node: 'العقدة', tab_map: 'الخريطة', tab_maps: 'خرائطي', tab_share: 'تصدير',
   nodeText: 'نص العقدة', color: 'اللون', auto: 'تلقائي', shape: 'الشكل', s_round: 'مستطيل', s_pill: 'كبسولة', s_line: 'خط', note: 'ملاحظة', notePh: 'ملاحظة قصيرة على العقدة',
   dup: 'نسخ الفرع', noSel: 'اختر عقدة من الخريطة', 
@@ -27,9 +27,9 @@ var I = {
   mapCopy: 'نسخة', untitled: 'بدون اسم', all: 'العقدة'
  },
  en: {
-  app: 'Mind Map', credit: 'Made for Karim Mekky', ver: 'Version 1', saved: 'Saved automatically on this device',
+  app: 'Mind Map', credit: 'Made for Karim Mekky', ver: 'Version 2', saved: 'Saved automatically on this device',
   addChild: 'Child', addSib: 'Sibling', edit: 'Edit', del: 'Delete', collapse: 'Fold', undo: 'Undo', redo: 'Redo',
-  zin: 'Zoom in', zout: 'Zoom out', fit: 'Fit', search: 'Search nodes', theme: 'Theme', t_auto: 'Auto', t_light: 'Day', t_dark: 'Night',
+  zin: 'Zoom in', zout: 'Zoom out', fit: 'Fit', search: 'Search nodes', theme: 'Theme', t_auto: 'Auto', t_light: 'Day', t_dark: 'Night', t_paper: 'Paper', tab_index: 'Index', idxEmpty: 'No nodes', idxHint: 'Tap a node to jump to it on the map', idxFold: 'Fold/unfold branch', idxBr: 'branches', 
   tab_node: 'Node', tab_map: 'Map', tab_maps: 'My maps', tab_share: 'Export',
   nodeText: 'Node text', color: 'Color', auto: 'Auto', shape: 'Shape', s_round: 'Box', s_pill: 'Pill', s_line: 'Line', note: 'Note', notePh: 'A short note on this node',
   dup: 'Duplicate branch', noSel: 'Select a node on the map',
@@ -43,9 +43,9 @@ var I = {
   mapCopy: 'copy', untitled: 'Untitled', all: 'Node'
  },
  fr: {
-  app: 'Carte mentale', credit: 'Fait pour Karim Mekky', ver: 'Version 1', saved: 'Enregistré automatiquement sur cet appareil',
+  app: 'Carte mentale', credit: 'Fait pour Karim Mekky', ver: 'Version 2', saved: 'Enregistré automatiquement sur cet appareil',
   addChild: 'Enfant', addSib: 'Frère', edit: 'Modifier', del: 'Supprimer', collapse: 'Replier', undo: 'Annuler', redo: 'Rétablir',
-  zin: 'Zoom avant', zout: 'Zoom arrière', fit: 'Ajuster', search: 'Chercher un nœud', theme: 'Thème', t_auto: 'Auto', t_light: 'Jour', t_dark: 'Nuit',
+  zin: 'Zoom avant', zout: 'Zoom arrière', fit: 'Ajuster', search: 'Chercher un nœud', theme: 'Thème', t_auto: 'Auto', t_light: 'Jour', t_dark: 'Nuit', t_paper: 'Papier', tab_index: 'Index', idxEmpty: 'Aucun nœud', idxHint: 'Touchez un nœud pour y aller sur la carte', idxFold: 'Replier/déplier la branche', idxBr: 'branches', 
   tab_node: 'Nœud', tab_map: 'Carte', tab_maps: 'Mes cartes', tab_share: 'Export',
   nodeText: 'Texte du nœud', color: 'Couleur', auto: 'Auto', shape: 'Forme', s_round: 'Boîte', s_pill: 'Capsule', s_line: 'Ligne', note: 'Note', notePh: 'Une courte note sur ce nœud',
   dup: 'Dupliquer la branche', noSel: 'Sélectionnez un nœud sur la carte',
@@ -115,11 +115,13 @@ G.MindMapApp = function (host, opts) {
   function flash(t) { msgT = t; var e = app.querySelector('.msg'); if (e) e.textContent = t; }
 
   /* ---------- theme ---------- */
+  function isPaper() { return S.theme === 'paper'; }
   function isDark() {
+    if (S.theme === 'paper') return false;
     if (S.theme === 'dark') return true; if (S.theme === 'light') return false;
     try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
   }
-  function colors() { return isDark() ? { panel: '#18242a', ink: '#e6eeec', sel: '#f0b24a', bg: '#0d1416', rootInk: '#ffffff' } : { panel: '#ffffff', ink: '#1c2b2b', sel: '#c9871f', bg: '#fbfbf8', rootInk: '#ffffff' }; }
+  function colors() { if (isPaper()) return { panel: '#fffaf0', ink: '#3b2f22', sel: '#b4531f', bg: '#f7efdc', rootInk: '#ffffff' }; return isDark() ? { panel: '#18242a', ink: '#e6eeec', sel: '#f0b24a', bg: '#0d1416', rootInk: '#ffffff' } : { panel: '#ffffff', ink: '#1c2b2b', sel: '#c9871f', bg: '#fbfbf8', rootInk: '#ffffff' }; }
 
   /* ---------- layout ---------- */
   function wrap(t, maxW, font) {
@@ -244,15 +246,15 @@ G.MindMapApp = function (host, opts) {
   /* ---------- UI ---------- */
   function drawAll() {
     var rtl = S.lang === 'ar'; var ht = opts.height ? 'style="--h:' + opts.height + 'px"' : '';
-    app.className = 'mm ' + (rtl ? 'rtl' : 'ltr') + (isDark() ? ' dark' : ''); app.setAttribute('dir', rtl ? 'rtl' : 'ltr'); app.setAttribute('lang', S.lang);
-    if (opts.height) app.style.setProperty('--h', opts.height + 'px');
+    app.className = 'mm ' + (rtl ? 'rtl' : 'ltr') + (isDark() ? ' dark' : '') + (isPaper() ? ' paper' : ''); app.setAttribute('dir', rtl ? 'rtl' : 'ltr'); app.setAttribute('lang', S.lang);
+    if (opts.height) { app.style.setProperty('--h', opts.height + 'px'); app.style.setProperty('--ch', Math.min(opts.height, 480) + 'px'); }
     app.innerHTML =
       '<div class="top"><div class="brand">' + LOGO + '<span>' + T('app') + '</span></div>' +
       '<div class="seg" role="group" aria-label="language">' + ['ar', 'en', 'fr'].map(function (l) { return '<button type="button" data-a="lang" data-v="' + l + '"' + (S.lang === l ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (l === 'ar' ? 'ع' : l.toUpperCase()) + '</button>'; }).join('') + '</div>' +
-      '<button type="button" data-a="theme" title="' + T('theme') + '" aria-label="' + T('theme') + '">' + (S.theme === 'dark' ? '☾' : S.theme === 'light' ? '☀' : '◐') + ' <span class="tt">' + T('t_' + S.theme) + '</span></button></div>' +
+      '<button type="button" data-a="theme" title="' + T('theme') + '" aria-label="' + T('theme') + '">' + (S.theme === 'dark' ? '☾' : S.theme === 'light' ? '☀' : S.theme === 'paper' ? '❡' : '◐') + ' <span class="tt">' + T('t_' + S.theme) + '</span></button></div>' +
       '<div class="tools" id="tl"></div>' +
       '<div class="body"><div class="cvw"><svg class="cv" tabindex="0" role="application" aria-label="' + esc(T('app')) + '"><g class="vp"></g></svg><div class="hint">' + T('hint') + '</div></div>' +
-      '<aside class="side"><div class="tabs" role="tablist">' + ['node', 'map', 'maps', 'share'].map(function (t) { return '<button type="button" role="tab" data-a="tab" data-v="' + t + '"' + (tab === t ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + T('tab_' + t) + '</button>'; }).join('') + '</div><div id="sd"></div></aside></div>' +
+      '<aside class="side"><div class="tabs" role="tablist">' + ['index', 'node', 'map', 'maps', 'share'].map(function (t) { return '<button type="button" role="tab" data-a="tab" data-v="' + t + '"' + (tab === t ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + T('tab_' + t) + '</button>'; }).join('') + '</div><div id="sd"></div></aside></div>' +
       '<div class="foot"><span>' + T('credit') + '</span><span class="msg">' + esc(msgT) + '</span><span>' + T('ver') + ' · ' + T('saved') + '</span></div>';
     drawTools(); drawSide(); drawCanvas(); bindCanvas(); fitView();
     if (opts.onLang) opts.onLang(S.lang);
@@ -270,10 +272,24 @@ G.MindMapApp = function (host, opts) {
     return '<div class="sw"><button type="button" data-a="' + name + '" data-v="-1" class="' + (curv < 0 ? 'on' : '') + '" style="background:conic-gradient(' + PAL.join(',') + ')" aria-label="' + T('auto') + '" title="' + T('auto') + '"></button>' +
       PAL.map(function (c, i) { return '<button type="button" data-a="' + name + '" data-v="' + i + '" class="' + (curv === i ? 'on' : '') + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join('') + '</div>';
   }
+  function outline(m, id, num, depth, bi) {
+    var n = m.nodes[id]; if (!n) return ''; var c = ncol(m, id), kids = n.c.filter(function (k) { return m.nodes[k]; }), isR = id === m.root;
+    var h = '<div class="ix' + (id === sel ? ' cur' : '') + (isR ? ' rt' : '') + '" style="--bc:' + c + ';--d:' + Math.min(depth, 8) + '"><button type="button" class="ixb" data-a="idx" data-v="' + id + '"><i class="dot"></i><span class="nn">' + esc(num) + '</span><span class="tx">' + esc(n.t || T('untitled')) + '</span>' + (kids.length ? '<span class="cn">' + count(m, id) + '</span>' : '') + '</button>' +
+      (kids.length ? '<button type="button" class="ixf" data-a="idxfold" data-v="' + id + '" aria-label="' + T('idxFold') + '" title="' + T('idxFold') + '">' + (n.fold ? '▸' : '▾') + '</button>' : '') + '</div>';
+    kids.forEach(function (k, i) { h += outline(m, k, isR ? String(i + 1) : num + '.' + (i + 1), depth + 1); });
+    return h;
+  }
+  function centerOn(id) {
+    var r = P[id], cv = app.querySelector('.cv'); if (!r || !cv) return; var bb = cv.getBoundingClientRect();
+    view.x = bb.width / 2 - r.x * view.k; view.y = bb.height / 2 - r.y * view.k; applyView();
+    if (window.innerWidth <= 860) { try { app.querySelector('.cvw').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+  }
   function count(m, id) { var s = 1; m.nodes[id].c.forEach(function (c) { s += count(m, c); }); return s; }
   function drawSide() {
     var e = app.querySelector('#sd'); if (!e) return; var m = cur(), n = m.nodes[sel], h = '';
-    if (tab === 'node') {
+    if (tab === 'index') {
+      h = '<div class="sec"><p class="empty">' + T('idxHint') + '</p><div class="idx">' + outline(m, m.root, '', 0, -1) + '</div></div>';
+    } else if (tab === 'node') {
       if (!n) h = '<div class="sec"><p class="empty">' + T('noSel') + '</p></div>';
       else h = '<div class="sec"><label class="lab">' + T('nodeText') + '<textarea data-a="text" rows="2">' + esc(n.t) + '</textarea></label>' +
         '<div class="lab">' + T('color') + swatches(n.col, 'col') + '</div>' +
@@ -398,8 +414,10 @@ G.MindMapApp = function (host, opts) {
     var m = cur();
     switch (a) {
       case 'lang': S.lang = v; persist(); drawAll(); break;
-      case 'theme': S.theme = S.theme === 'auto' ? 'light' : S.theme === 'light' ? 'dark' : 'auto'; persist(); drawAll(); break;
+      case 'theme': S.theme = S.theme === 'auto' ? 'light' : S.theme === 'light' ? 'paper' : S.theme === 'paper' ? 'dark' : 'auto'; persist(); drawAll(); break;
       case 'tab': tab = v; drawAll(); break;
+      case 'idx': select(v); centerOn(v); break;
+      case 'idxfold': mut(function (mm) { mm.nodes[v].fold = !mm.nodes[v].fold; }); break;
       case 'addChild': addChild(sel); break;
       case 'addSib': addSib(sel); break;
       case 'edit': startEdit(sel); break;
@@ -503,7 +521,7 @@ G.MindMapApp = function (host, opts) {
 
 (function(){
  var KEY='mindmap-karim.v1';
- var css=":host{display:block}\n*{box-sizing:border-box}\n.mm{--bg:#f4f5f0;--panel:#fff;--ink:#1c2b2b;--mut:#5d6b6b;--line:#d5dad3;--acc:#1f6f6b;--acc2:#e8f1ee;--sel:#c9871f;--cv:#fbfbf8;--grid:#e9ebe4;--h:100dvh;\n background:var(--bg);color:var(--ink);font-family:\"Noto Naskh Arabic\",\"Segoe UI\",Tahoma,system-ui,Arial,sans-serif;font-size:15px;line-height:1.6;display:flex;flex-direction:column;height:var(--h);min-height:560px;position:relative;overflow:hidden}\n.mm.dark{--bg:#10181a;--panel:#18242a;--ink:#e6eeec;--mut:#9fb2b0;--line:#2c3c42;--acc:#4fc3b8;--acc2:#1d3335;--sel:#f0b24a;--cv:#0d1416;--grid:#162126}\n.mm button,.mm input,.mm select,.mm textarea{font:inherit;color:inherit}\n.mm button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:40px;min-width:40px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}\n.mm button:hover:not(:disabled){border-color:var(--acc)}\n.mm button:disabled{opacity:.4;cursor:not-allowed}\n.mm button.on,.mm button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}\n.mm.dark button.on,.mm.dark button.pri{color:#06201e}\n.mm button:focus-visible,.mm input:focus-visible,.mm select:focus-visible,.mm textarea:focus-visible,.mm .cv:focus-visible{outline:3px solid var(--sel);outline-offset:2px}\n.mm input,.mm select,.mm textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}\n.mm textarea{resize:vertical;min-height:80px}\n.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}\n.brand{font-weight:700;font-size:17px;color:var(--acc);display:flex;align-items:center;gap:8px;margin-inline-end:auto}\n.brand svg{width:26px;height:26px}\n.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}\n.seg button{border:0;border-radius:0;min-width:42px}\n.tools{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}\n.tools .sp{width:1px;align-self:stretch;background:var(--line);margin:0 2px}\n.tools .srch{flex:1 1 140px;min-width:120px;max-width:260px}\n.body{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}\n.mm.rtl .body{direction:rtl}\n.mm.ltr .body{direction:ltr}\n.cvw{position:relative;min-height:0;min-width:0;display:flex}\n.cv{flex:1;background:var(--cv);touch-action:none;cursor:grab;display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}\n.cv.pan{cursor:grabbing}\n.cvw .ed{position:absolute;z-index:5;border:2px solid var(--sel);border-radius:10px;padding:4px 8px;background:var(--panel);min-height:0;resize:none;text-align:center;line-height:1.4;overflow:hidden;direction:inherit}\n.hint{position:absolute;bottom:8px;inset-inline-start:10px;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;pointer-events:none;max-width:calc(100% - 20px)}\n.side{border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column;min-height:0}\n.tabs{display:flex;border-bottom:1px solid var(--line)}\n.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}\n.tabs button.on{background:var(--acc2);color:var(--ink);border-bottom-color:var(--acc)}\n.sec{padding:12px;display:grid;gap:12px;align-content:start}\n.sec h3{margin:0;font-size:14px;color:var(--mut);font-weight:600}\n.lab{display:grid;gap:4px;font-size:13px;color:var(--mut)}\n.sw{display:flex;flex-wrap:wrap;gap:8px}\n.sw button{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}\n.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}\n.row{display:flex;gap:6px;flex-wrap:wrap}\n.row>*{flex:1 1 auto}\n.mlist{display:grid;gap:6px}\n.mlist .mi{display:flex;gap:6px;align-items:center}\n.mlist .mi button.nm{flex:1;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}\n.msg{font-size:13px;color:var(--acc);min-height:1.4em}\n.foot{padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}\n.empty{color:var(--mut);font-size:13px}\n.nd text{pointer-events:none}\n@media (max-width:860px){\n .mm{height:auto;min-height:0;--ch:60vh}\n .body{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--ch,60vh) auto}\n .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}\n .tools>*{flex:0 0 auto}\n .tools .srch{width:150px;min-width:150px}\n .top .tt{display:none}\n .tabs button{padding:4px 2px;font-size:12.5px}\n .side{border-inline-start:0;border-top:1px solid var(--line);overflow:visible}\n .brand{font-size:15px}\n .tools button{min-width:44px;min-height:44px}\n .hint{display:none}\n}\n@media print{.top,.tools,.side,.foot{display:none}}\n\n.mm .tabs button.on{background:var(--acc2);color:var(--ink);border-color:transparent;border-bottom:3px solid var(--acc)}\n.mm.dark .tabs button.on{color:var(--ink)}\n";
+ var css=":host{display:block}\n*{box-sizing:border-box}\n.mm{--bg:#f4f5f0;--panel:#fff;--ink:#1c2b2b;--mut:#5d6b6b;--line:#d5dad3;--acc:#1f6f6b;--acc2:#e8f1ee;--sel:#c9871f;--cv:#fbfbf8;--grid:#e9ebe4;--h:100dvh;\n background:var(--bg);color:var(--ink);font-family:\"Noto Naskh Arabic\",\"Segoe UI\",Tahoma,system-ui,Arial,sans-serif;font-size:15px;line-height:1.6;display:flex;flex-direction:column;height:var(--h);min-height:560px;position:relative;overflow:hidden}\n.mm.dark{--bg:#10181a;--panel:#18242a;--ink:#e6eeec;--mut:#9fb2b0;--line:#2c3c42;--acc:#4fc3b8;--acc2:#1d3335;--sel:#f0b24a;--cv:#0d1416;--grid:#162126}\n.mm button,.mm input,.mm select,.mm textarea{font:inherit;color:inherit}\n.mm button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:40px;min-width:40px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}\n.mm button:hover:not(:disabled){border-color:var(--acc)}\n.mm button:disabled{opacity:.4;cursor:not-allowed}\n.mm button.on,.mm button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}\n.mm.dark button.on,.mm.dark button.pri{color:#06201e}\n.mm button:focus-visible,.mm input:focus-visible,.mm select:focus-visible,.mm textarea:focus-visible,.mm .cv:focus-visible{outline:3px solid var(--sel);outline-offset:2px}\n.mm input,.mm select,.mm textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}\n.mm textarea{resize:vertical;min-height:80px}\n.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}\n.brand{font-weight:700;font-size:17px;color:var(--acc);display:flex;align-items:center;gap:8px;margin-inline-end:auto}\n.brand svg{width:26px;height:26px}\n.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}\n.seg button{border:0;border-radius:0;min-width:42px}\n.tools{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}\n.tools .sp{width:1px;align-self:stretch;background:var(--line);margin:0 2px}\n.tools .srch{flex:1 1 140px;min-width:120px;max-width:260px}\n.body{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}\n.mm.rtl .body{direction:rtl}\n.mm.ltr .body{direction:ltr}\n.cvw{position:relative;min-height:0;min-width:0;display:flex}\n.cv{flex:1;background:var(--cv);touch-action:none;cursor:grab;display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}\n.cv.pan{cursor:grabbing}\n.cvw .ed{position:absolute;z-index:5;border:2px solid var(--sel);border-radius:10px;padding:4px 8px;background:var(--panel);min-height:0;resize:none;text-align:center;line-height:1.4;overflow:hidden;direction:inherit}\n.hint{position:absolute;bottom:8px;inset-inline-start:10px;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;pointer-events:none;max-width:calc(100% - 20px)}\n.side{border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column;min-height:0}\n.tabs{display:flex;border-bottom:1px solid var(--line)}\n.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}\n.tabs button.on{background:var(--acc2);color:var(--ink);border-bottom-color:var(--acc)}\n.sec{padding:12px;display:grid;gap:12px;align-content:start}\n.sec h3{margin:0;font-size:14px;color:var(--mut);font-weight:600}\n.lab{display:grid;gap:4px;font-size:13px;color:var(--mut)}\n.sw{display:flex;flex-wrap:wrap;gap:8px}\n.sw button{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}\n.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}\n.row{display:flex;gap:6px;flex-wrap:wrap}\n.row>*{flex:1 1 auto}\n.mlist{display:grid;gap:6px}\n.mlist .mi{display:flex;gap:6px;align-items:center}\n.mlist .mi button.nm{flex:1;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}\n.msg{font-size:13px;color:var(--acc);min-height:1.4em}\n.foot{padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}\n.empty{color:var(--mut);font-size:13px}\n.nd text{pointer-events:none}\n@media (max-width:860px){\n .mm{height:auto;min-height:0;--ch:60vh}\n .body{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--ch,60vh) auto}\n .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}\n .tools>*{flex:0 0 auto}\n .tools .srch{width:150px;min-width:150px}\n .top .tt{display:none}\n .tabs button{padding:4px 2px;font-size:12.5px}\n .side{border-inline-start:0;border-top:1px solid var(--line);overflow:visible}\n .brand{font-size:15px}\n .tools button{min-width:44px;min-height:44px}\n .hint{display:none}\n}\n@media print{.top,.tools,.side,.foot{display:none}}\n\n.mm .tabs button.on{background:var(--acc2);color:var(--ink);border-color:transparent;border-bottom:3px solid var(--acc)}\n.mm.dark .tabs button.on{color:var(--ink)}\n\n/* paper theme */\n.mm.paper{--bg:#efe4cc;--panel:#fffaf0;--ink:#3b2f22;--mut:#7a6a55;--line:#d9c9a8;--acc:#9a4a1c;--acc2:#f3e4c6;--sel:#b4531f;--cv:#f7efdc;--grid:#e8dcc0;font-family:\"Noto Naskh Arabic\",\"Amiri\",Georgia,\"Times New Roman\",serif}\n.mm.paper .cv{background-color:#f7efdc;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(154,74,28,.10) 31px,rgba(154,74,28,.10) 32px),radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),rgba(214,190,140,.25))}\n.mm.paper .top,.mm.paper .side,.mm.paper .foot{box-shadow:inset 0 0 0 1px rgba(154,74,28,.04)}\n/* index (outline) */\n.idx{display:grid;gap:3px}\n.ix{display:flex;align-items:stretch;gap:4px;padding-inline-start:calc(var(--d) * 14px)}\n.ix .ixb{flex:1;justify-content:flex-start;gap:8px;text-align:start;white-space:normal;border-radius:8px;border:1px solid var(--line);border-inline-start:6px solid var(--bc);padding:4px 8px;min-height:40px}\n.ix .ixb .dot{width:10px;height:10px;border-radius:50%;background:var(--bc);flex:0 0 10px}\n.ix .ixb .nn{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;direction:ltr;flex:0 0 auto}\n.ix .ixb .tx{flex:1;min-width:0;overflow-wrap:anywhere}\n.ix .ixb .cn{font-size:11.5px;background:var(--bc);color:#fff;border-radius:10px;padding:0 7px;line-height:1.7}\n.ix.rt .ixb{font-weight:700;background:var(--bc);color:#fff;border-color:var(--bc)}\n.ix.rt .ixb .nn,.ix.rt .ixb .dot{display:none}\n.ix.rt .ixb .cn{background:#fff;color:var(--bc)}\n.ix.cur .ixb{box-shadow:0 0 0 2px var(--sel);background:var(--acc2)}\n.ix.rt.cur .ixb{background:var(--bc)}\n.ix .ixf{min-width:40px;padding:0}\n";
  var mem=null;
  function ls(){try{return window.localStorage}catch(e){return null}}
  MindMapApp(document.getElementById('app'),{css:css,standalone:true,
