@@ -5,15 +5,15 @@
 <style>html,body{margin:0;background:#f4f5f0}body{min-height:100dvh}#app{display:block}</style></head>
 <body><div id="app"></div>
 <script>
-/* Mind Map tool V2. One app, mounted in a shadow root. opts: {css, load(), save(json), standalone, height, onLang(lang)} */
+/* Mind Map tool V3. One app, mounted in a shadow root. opts: {css, load(), save(json), standalone, height, onLang(lang)} */
 (function (G) {
 'use strict';
 var PAL = ['#1f6f6b', '#c9871f', '#b8453a', '#4a6fa5', '#7a5aa6', '#3f8f4f', '#c2578a', '#6b7280'];
 var I = {
  ar: {
-  app: 'خريطة ذهنية', credit: 'صُنع لكريم مكي', ver: 'الإصدار 2', saved: 'يُحفظ تلقائياً على هذا الجهاز',
+  app: 'خريطة ذهنية', credit: 'صُنع لكريم مكي', ver: 'الإصدار 3', saved: 'يُحفظ تلقائياً على هذا الجهاز',
   addChild: 'فرع', addSib: 'شقيق', edit: 'تحرير', del: 'حذف', collapse: 'طي/فتح', undo: 'تراجع', redo: 'إعادة',
-  zin: 'تكبير', zout: 'تصغير', fit: 'ملاءمة', search: 'بحث في العقد', theme: 'المظهر', t_auto: 'تلقائي', t_light: 'نهاري', t_dark: 'ليلي', t_paper: 'ورقي', tab_index: 'الفهرس', idxEmpty: 'لا توجد عقد', idxHint: 'المس عقدة للانتقال إليها على الخريطة', idxFold: 'طي/فتح الفرع', idxBr: 'فروع', 
+  zin: 'تكبير', zout: 'تصغير', fit: 'ملاءمة', search: 'بحث في العقد', theme: 'المظهر', t_auto: 'تلقائي', t_light: 'نهاري', t_dark: 'ليلي', t_paper: 'ورقي', up: 'رفع ملف', upTitle: 'تحويل مستند إلى خريطة', upNote: 'يقبل نصًا (txt) وماركداون (md) وورد (docx) وPDF. التحويل يتبع بنية المستند فقط: العناوين والقوائم والترقيم. المستند بلا بنية يتحول إلى فقرات على مستوى واحد. هذا تحويل شكلي لا تلخيص للمعنى. كل شيء يتم على جهازك ولا يُرفع إلى أي خادم.', upPdf: 'في ملفات PDF يُقرأ النص فقط، وتُستنتج العناوين من حجم الخط. ملفات PDF الممسوحة ضوئيًا (صور) لا تُقرأ، وقد يختلف ترتيب النص العربي.', upBusy: 'جارٍ قراءة الملف...', upDone: 'تم التحويل', upHead: 'بحسب العناوين والقوائم', upFlat: 'لا بنية واضحة: فقرات على مستوى واحد', upCap: 'عُرضت أول {n} عقدة فقط', upErr: 'تعذّرت قراءة الملف. جرّب docx أو txt أو PDF نصي', upEmpty: 'لم أجد نصًا في الملف (ربما صور ممسوحة)', upBig: 'الملف كبير جدًا (الحد 20 ميجابايت)', upNoDS: 'متصفحك لا يدعم فك ضغط الملفات', upRoot: 'عقدة', upFold: 'طُويت الفروع العميقة لتسهيل القراءة',  tab_index: 'الفهرس', idxEmpty: 'لا توجد عقد', idxHint: 'المس عقدة للانتقال إليها على الخريطة', idxFold: 'طي/فتح الفرع', idxBr: 'فروع', 
   tab_node: 'العقدة', tab_map: 'الخريطة', tab_maps: 'خرائطي', tab_share: 'تصدير',
   nodeText: 'نص العقدة', color: 'اللون', auto: 'تلقائي', shape: 'الشكل', s_round: 'مستطيل', s_pill: 'كبسولة', s_line: 'خط', note: 'ملاحظة', notePh: 'ملاحظة قصيرة على العقدة',
   dup: 'نسخ الفرع', noSel: 'اختر عقدة من الخريطة', 
@@ -27,9 +27,9 @@ var I = {
   mapCopy: 'نسخة', untitled: 'بدون اسم', all: 'العقدة'
  },
  en: {
-  app: 'Mind Map', credit: 'Made for Karim Mekky', ver: 'Version 2', saved: 'Saved automatically on this device',
+  app: 'Mind Map', credit: 'Made for Karim Mekky', ver: 'Version 3', saved: 'Saved automatically on this device',
   addChild: 'Child', addSib: 'Sibling', edit: 'Edit', del: 'Delete', collapse: 'Fold', undo: 'Undo', redo: 'Redo',
-  zin: 'Zoom in', zout: 'Zoom out', fit: 'Fit', search: 'Search nodes', theme: 'Theme', t_auto: 'Auto', t_light: 'Day', t_dark: 'Night', t_paper: 'Paper', tab_index: 'Index', idxEmpty: 'No nodes', idxHint: 'Tap a node to jump to it on the map', idxFold: 'Fold/unfold branch', idxBr: 'branches', 
+  zin: 'Zoom in', zout: 'Zoom out', fit: 'Fit', search: 'Search nodes', theme: 'Theme', t_auto: 'Auto', t_light: 'Day', t_dark: 'Night', t_paper: 'Paper', up: 'Upload file', upTitle: 'Turn a document into a map', upNote: 'Accepts text (txt), Markdown (md), Word (docx) and PDF. The conversion follows the document structure only: headings, lists and numbering. A document with no structure becomes one level of paragraphs. This is a structural conversion, not a summary of meaning. Everything runs on your device and nothing is uploaded to a server.', upPdf: 'For PDF only the text is read and headings are guessed from font size. Scanned PDFs (images) cannot be read, and Arabic text order may differ.', upBusy: 'Reading the file...', upDone: 'Converted', upHead: 'by headings and lists', upFlat: 'no clear structure: paragraphs on one level', upCap: 'only the first {n} nodes were kept', upErr: 'Could not read the file. Try docx, txt or a text-based PDF', upEmpty: 'No text found in the file (maybe scanned images)', upBig: 'File too large (20 MB limit)', upNoDS: 'Your browser cannot decompress files', upRoot: 'node', upFold: 'deep branches were folded for readability',  tab_index: 'Index', idxEmpty: 'No nodes', idxHint: 'Tap a node to jump to it on the map', idxFold: 'Fold/unfold branch', idxBr: 'branches', 
   tab_node: 'Node', tab_map: 'Map', tab_maps: 'My maps', tab_share: 'Export',
   nodeText: 'Node text', color: 'Color', auto: 'Auto', shape: 'Shape', s_round: 'Box', s_pill: 'Pill', s_line: 'Line', note: 'Note', notePh: 'A short note on this node',
   dup: 'Duplicate branch', noSel: 'Select a node on the map',
@@ -43,9 +43,9 @@ var I = {
   mapCopy: 'copy', untitled: 'Untitled', all: 'Node'
  },
  fr: {
-  app: 'Carte mentale', credit: 'Fait pour Karim Mekky', ver: 'Version 2', saved: 'Enregistré automatiquement sur cet appareil',
+  app: 'Carte mentale', credit: 'Fait pour Karim Mekky', ver: 'Version 3', saved: 'Enregistré automatiquement sur cet appareil',
   addChild: 'Enfant', addSib: 'Frère', edit: 'Modifier', del: 'Supprimer', collapse: 'Replier', undo: 'Annuler', redo: 'Rétablir',
-  zin: 'Zoom avant', zout: 'Zoom arrière', fit: 'Ajuster', search: 'Chercher un nœud', theme: 'Thème', t_auto: 'Auto', t_light: 'Jour', t_dark: 'Nuit', t_paper: 'Papier', tab_index: 'Index', idxEmpty: 'Aucun nœud', idxHint: 'Touchez un nœud pour y aller sur la carte', idxFold: 'Replier/déplier la branche', idxBr: 'branches', 
+  zin: 'Zoom avant', zout: 'Zoom arrière', fit: 'Ajuster', search: 'Chercher un nœud', theme: 'Thème', t_auto: 'Auto', t_light: 'Jour', t_dark: 'Nuit', t_paper: 'Papier', up: 'Téléverser un fichier', upTitle: 'Transformer un document en carte', upNote: 'Accepte le texte (txt), Markdown (md), Word (docx) et PDF. La conversion suit uniquement la structure du document : titres, listes et numérotation. Un document sans structure devient un seul niveau de paragraphes. C\'est une conversion de forme, pas un résumé du sens. Tout se passe sur votre appareil, rien n\'est envoyé à un serveur.', upPdf: 'Pour les PDF, seul le texte est lu et les titres sont devinés d\'après la taille de police. Les PDF numérisés (images) ne sont pas lisibles et l\'ordre du texte arabe peut différer.', upBusy: 'Lecture du fichier...', upDone: 'Converti', upHead: 'selon titres et listes', upFlat: 'pas de structure nette : paragraphes sur un niveau', upCap: 'seuls les {n} premiers nœuds ont été gardés', upErr: 'Lecture impossible. Essayez docx, txt ou un PDF texte', upEmpty: 'Aucun texte trouvé (images numérisées ?)', upBig: 'Fichier trop volumineux (limite 20 Mo)', upNoDS: 'Votre navigateur ne sait pas décompresser les fichiers', upRoot: 'nœud', upFold: 'les branches profondes ont été repliées pour la lisibilité',  tab_index: 'Index', idxEmpty: 'Aucun nœud', idxHint: 'Touchez un nœud pour y aller sur la carte', idxFold: 'Replier/déplier la branche', idxBr: 'branches', 
   tab_node: 'Nœud', tab_map: 'Carte', tab_maps: 'Mes cartes', tab_share: 'Export',
   nodeText: 'Texte du nœud', color: 'Couleur', auto: 'Auto', shape: 'Forme', s_round: 'Boîte', s_pill: 'Capsule', s_line: 'Ligne', note: 'Note', notePh: 'Une courte note sur ce nœud',
   dup: 'Dupliquer la branche', noSel: 'Sélectionnez un nœud sur la carte',
@@ -62,6 +62,208 @@ var I = {
 var uid = function () { return 'n' + Math.random().toString(36).slice(2, 9); };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 16 7 8M16 16l9-8M16 16 7 24M16 16l9 8"/></g><circle cx="16" cy="16" r="5" fill="currentColor"/><g fill="currentColor"><circle cx="6" cy="7" r="3"/><circle cx="26" cy="7" r="3"/><circle cx="6" cy="25" r="3"/><circle cx="26" cy="25" r="3"/></g></svg>';
+
+/* ---------- document readers (client-side only): txt, md, docx, pdf -> items [{k:'h'|'l'|'p', n:level/depth, t, full}] ---------- */
+var DOC = (function () {
+  var td = function (u8, enc) { try { return new TextDecoder(enc || 'utf-8').decode(u8); } catch (e) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return s; } };
+  function clean(s) { return String(s).replace(/[\u200b\ufeff]/g, '').replace(/[ \t\u00a0]+/g, ' ').trim(); }
+  function inflate(u8, raw) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('nods'));
+    var ds = new DecompressionStream(raw ? 'deflate-raw' : 'deflate'), w = ds.writable.getWriter(); w.write(u8).catch(function () {}); w.close().catch(function () {});
+    return new Response(ds.readable).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  var NUMRE = /^(\d{1,3}(?:\.\d{1,3}){0,5})[.)]?\s+(\S.*)$/;
+  var AROW = /^(?:أولا|أولاً|ثانيا|ثانياً|ثالثا|ثالثاً|رابعا|رابعاً|خامسا|خامساً|سادسا|سادساً|سابعا|سابعاً|ثامنا|ثامناً|تاسعا|تاسعاً|عاشرا|عاشراً|الباب|الفصل|المادة|القسم|Chapter|Section|Part|Chapitre|Partie|Article)\b/i;
+  function lineKind(s, rawIndent) {
+    var m, t = s;
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(t))) return { k: 'h', n: m[1].length, t: m[2] };
+    if ((m = /^[-*+•◦▪–]\s+(.*)$/.exec(t))) return { k: 'l', n: Math.floor((rawIndent || 0) / 2), t: m[1] };
+    if ((m = /^[\u0660-\u0669\d]{1,3}[.)\-]\s+(\S.*)$/.exec(t)) && !/^\d+\.\d/.test(t)) return { k: 'l', n: Math.floor((rawIndent || 0) / 2), t: m[1], numbered: true };
+    if ((m = NUMRE.exec(t)) && m[1].indexOf('.') > 0) return { k: 'h', n: m[1].split('.').length, t: t, num: true };
+    if (AROW.test(t) && t.length < 90) return { k: 'h', n: 1, t: t, word: true };
+    return null;
+  }
+  function textItems(txt) {
+    var lines = String(txt).replace(/\r/g, '').split('\n'), out = [], para = [], hasBlank = /\n\s*\n/.test(txt);
+    function flush() { if (para.length) { out.push({ k: 'p', n: 0, t: para.join(' ') }); para = []; } }
+    lines.forEach(function (raw) {
+      var ind = raw.replace(/\t/g, '  ').match(/^ */)[0].length, s = clean(raw);
+      if (!s) { flush(); return; }
+      var k = lineKind(s, ind);
+      if (k) { flush(); out.push(k); return; }
+      if (hasBlank) para.push(s); else { out.push({ k: 'p', n: 0, t: s }); }
+    });
+    flush(); return out;
+  }
+  /* ---- zip / docx ---- */
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); } function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+  function unzip(b, want) {
+    var e = -1; for (var i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) if (b[i] === 0x50 && b[i + 1] === 0x4b && b[i + 2] === 5 && b[i + 3] === 6) { e = i; break; }
+    if (e < 0) return Promise.reject(new Error('zip'));
+    var n = u16(b, e + 10), p = u32(b, e + 16), res = {}, jobs = [];
+    for (var j = 0; j < n; j++) {
+      if (u32(b, p) !== 0x02014b50) break;
+      var meth = u16(b, p + 10), csz = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), lo = u32(b, p + 42), name = td(b.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (want.indexOf(name) < 0) continue;
+      var ds = lo + 30 + u16(b, lo + 26) + u16(b, lo + 28), data = b.subarray(ds, ds + csz);
+      (function (nm, me, dt) { jobs.push((me === 0 ? Promise.resolve(dt) : inflate(dt, true)).then(function (u) { res[nm] = td(u); })); })(name, meth, data);
+    }
+    return Promise.all(jobs).then(function () { return res; });
+  }
+  function ent(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); }).replace(/&#x([0-9a-f]+);/gi, function (m, d) { return String.fromCharCode(parseInt(d, 16)); }).replace(/&amp;/g, '&'); }
+  function docx(b) {
+    return unzip(b, ['word/document.xml', 'word/styles.xml']).then(function (z) {
+      var x = z['word/document.xml']; if (!x) throw new Error('docx');
+      var st = {}, styles = z['word/styles.xml'] || '';
+      (styles.match(/<w:style [\s\S]*?<\/w:style>/g) || []).forEach(function (s) {
+        var id = /w:styleId="([^"]+)"/.exec(s), nm = /<w:name w:val="([^"]+)"/.exec(s), ol = /<w:outlineLvl w:val="(\d)"/.exec(s);
+        if (id) { st['toc:' + id[1]] = /^(toc|table of contents|contents|table des mati|فهرس)/.test((nm ? nm[1] : '').toLowerCase()) || /^toc/i.test(id[1]); var lv = 0, name = nm ? nm[1].toLowerCase() : '', m;
+          if ((m = /^(?:heading|titre|überschrift)\s*(\d)/.exec(name)) || (m = /^heading(\d)/.exec(id[1].toLowerCase()))) lv = +m[1]; else if (name === 'title' || name === 'titre') lv = 1; else if (ol) lv = +ol[1] + 1;
+          st[id[1]] = lv; }
+      });
+      var out = [];
+      (x.match(/<w:p[ >][\s\S]*?<\/w:p>/g) || []).forEach(function (p) {
+        var txt = '', re = /<w:t(?: [^>]*)?>([\s\S]*?)<\/w:t>|<w:tab\/>|<w:br\/>/g, m;
+        while ((m = re.exec(p))) txt += m[1] != null ? ent(m[1]) : ' ';
+        txt = clean(txt); if (!txt) return;
+        var sid = /<w:pStyle w:val="([^"]+)"/.exec(p); if (sid && st['toc:' + sid[1]]) return; var lv = sid && st[sid[1]] ? st[sid[1]] : 0, ol = /<w:outlineLvl w:val="(\d)"/.exec(p);
+        if (!lv && ol) lv = +ol[1] + 1;
+        var num = /<w:numPr>([\s\S]*?)<\/w:numPr>/.exec(p);
+        if (lv) out.push({ k: 'h', n: Math.min(lv, 6), t: txt });
+        else if (num) { var il = /<w:ilvl w:val="(\d)"/.exec(num[1]); out.push({ k: 'l', n: il ? +il[1] : 0, t: txt }); }
+        else { var k = lineKind(txt, 0); out.push(k && k.k === 'h' ? k : { k: 'p', n: 0, t: txt }); }
+      });
+      return out;
+    });
+  }
+  /* ---- pdf (text-based PDFs only) ---- */
+  function latin(u8) { var s = '', i = 0, ch = 8192; for (; i < u8.length; i += ch) s += String.fromCharCode.apply(null, u8.subarray(i, i + ch)); return s; }
+  function parsePdf(b) {
+    var s = latin(b), objs = {}, jobs = [], re = /(\d+)\s+(\d+)\s+obj\b/g, m, marks = [];
+    while ((m = re.exec(s))) marks.push({ n: +m[1], at: m.index, body: m.index + m[0].length });
+    marks.forEach(function (mk, i) {
+      var end = i + 1 < marks.length ? marks[i + 1].at : s.length, chunk = s.substring(mk.body, end), si = chunk.indexOf('stream');
+      var dict = si >= 0 ? chunk.substring(0, si) : chunk, o = { n: mk.n, dict: dict, data: null };
+      objs[mk.n] = o;
+      if (si >= 0) {
+        var st = mk.body + si + 6; if (s[st] === '\r') st++; if (s[st] === '\n') st++;
+        var len = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict), en = len ? st + +len[1] : s.indexOf('endstream', st);
+        if (!len || s.substr(en, 12).replace(/[\r\n ]/g, '').indexOf('endstream') !== 0) en = s.indexOf('endstream', st);
+        var raw = b.subarray(st, en);
+        if (/\/FlateDecode/.test(dict)) jobs.push(inflate(raw, false).then(function (u) { o.data = u; }, function () { return inflate(raw.subarray(0, raw.length - 1), false).then(function (u) { o.data = u; }, function () { return inflate(raw.subarray(0, raw.length - 2), false).then(function (u) { o.data = u; }, function () { o.data = null; }); }); })); else o.data = raw;
+      }
+    });
+    return Promise.all(jobs).then(function () {
+      Object.keys(objs).forEach(function (k) {
+        var o = objs[k]; if (o.data && /\/Type\s*\/ObjStm/.test(o.dict)) {
+          var t = latin(o.data), nn = +(/\/N\s+(\d+)/.exec(o.dict) || [0, 0])[1], fi = +(/\/First\s+(\d+)/.exec(o.dict) || [0, 0])[1], hd = t.substring(0, fi).trim().split(/\s+/).map(Number);
+          for (var i = 0; i < nn; i++) { var on = hd[i * 2], of = hd[i * 2 + 1], nx = i + 1 < nn ? hd[i * 2 + 3] : t.length - fi; objs[on] = { n: on, dict: t.substring(fi + of, fi + nx), data: null }; }
+        }
+      });
+      return objs;
+    });
+  }
+  function refDict(objs, txt, key) {
+    var i = txt.indexOf('/' + key); if (i < 0) return '';
+    var r = /^\s*(\d+)\s+0\s+R/.exec(txt.substr(i + key.length + 1, 30)); if (r && objs[r[1]]) return objs[r[1]].dict;
+    var j = txt.indexOf('<<', i); if (j < 0) return ''; var d = 0, k = j;
+    for (; k < txt.length; k++) { if (txt[k] === '<' && txt[k + 1] === '<') { d++; k++; } else if (txt[k] === '>' && txt[k + 1] === '>') { d--; k++; if (!d) break; } }
+    return txt.substring(j, k + 1);
+  }
+  function cmap(u8) {
+    var t = latin(u8), map = {}, two = /<0000>\s*<ffff>/i.test(t) || /<[0-9a-f]{4}>\s*<[0-9a-f]{4}>\s*<[0-9a-f]{4}/i.test(t) || /begincodespacerange\s*<[0-9a-f]{4}>/i.test(t);
+    function uni(h) { var r = ''; for (var i = 0; i + 3 < h.length + 0 && i < h.length; i += 4) r += String.fromCharCode(parseInt(h.substr(i, 4), 16)); return r; }
+    var bc = t.match(/beginbfchar[\s\S]*?endbfchar/g) || [];
+    bc.forEach(function (blk) { var r = /<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi, m; while ((m = r.exec(blk))) map[parseInt(m[1], 16)] = uni(m[2]); });
+    (t.match(/beginbfrange[\s\S]*?endbfrange/g) || []).forEach(function (blk) {
+      var r = /<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(<[0-9a-f]+>|\[[^\]]*\])/gi, m;
+      while ((m = r.exec(blk))) { var a = parseInt(m[1], 16), z = parseInt(m[2], 16);
+        if (m[3][0] === '[') { var arr = m[3].match(/<([0-9a-f]+)>/gi) || []; arr.forEach(function (h, i) { map[a + i] = uni(h.slice(1, -1)); }); }
+        else { var base = m[3].slice(1, -1), lastc = parseInt(base.slice(-4), 16), pre = base.slice(0, -4); for (var c = a; c <= z && c - a < 70000; c++) map[c] = uni(pre) + String.fromCharCode(lastc + c - a); } }
+    });
+    return { map: map, two: two };
+  }
+  function strTok(str, f) {
+    var out = '', i;
+    if (f && f.cm) { var w = f.cm.two ? 2 : 1; for (i = 0; i + w <= str.length; i += w) { var c = w === 2 ? (str.charCodeAt(i) << 8) | str.charCodeAt(i + 1) : str.charCodeAt(i); out += f.cm.map[c] != null ? f.cm.map[c] : ''; } return out; }
+    return str;
+  }
+  function pdfLines(objs) {
+    var pages = Object.keys(objs).map(function (k) { return objs[k]; }).filter(function (o) { return /\/Type\s*\/Page\b/.test(o.dict) && !/\/Type\s*\/Pages/.test(o.dict); });
+    var pageNum = function (o) { return o.n; }; pages.sort(function (a, c) { return pageNum(a) - pageNum(c); });
+    // page order via Kids
+    var order = []; (function walk(n, d) { var o = objs[n]; if (!o || d > 20) return; if (/\/Type\s*\/Pages\b/.test(o.dict)) { var kd = /\/Kids\s*\[([^\]]*)\]/.exec(o.dict); if (kd) (kd[1].match(/\d+\s+0\s+R/g) || []).forEach(function (r) { walk(+r.split(/\s+/)[0], d + 1); }); } else order.push(o); })(+(Object.keys(objs).filter(function (k) { return /\/Type\s*\/Pages\b/.test(objs[k].dict) && !/\/Parent/.test(objs[k].dict); })[0] || 0), 0);
+    if (order.length) pages = order;
+    var fcache = {}, lines = [];
+    pages.forEach(function (pg) {
+      var res = refDict(objs, pg.dict, 'Resources'), fonts = {}, fd = refDict(objs, res, 'Font');
+      var fr = /\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+0\s+R/g, mm;
+      while ((mm = fr.exec(fd))) { var fo = objs[mm[2]]; if (!fo) continue; var key = mm[2];
+        if (!fcache[key]) { var tu = /\/ToUnicode\s+(\d+)\s+0\s+R/.exec(fo.dict); fcache[key] = { cm: tu && objs[tu[1]] && objs[tu[1]].data ? cmap(objs[tu[1]].data) : null }; }
+        fonts[mm[1]] = fcache[key]; }
+      var cont = []; var ci = pg.dict.indexOf('/Contents');
+      if (ci >= 0) { var cs = pg.dict.substr(ci + 9, 400); var arr = /^\s*\[([^\]]*)\]/.exec(cs); (arr ? arr[1] : cs.split(/\/[A-Z]/)[0]).replace(/(\d+)\s+0\s+R/g, function (a, n) { cont.push(n); return a; }); }
+      var tok = []; cont.forEach(function (n) { if (objs[n] && objs[n].data) tok.push(latin(objs[n].data)); });
+      var cs2 = tok.join('\n'), cur = null, size = 12, y = 0, lastY = null, buf = '', bufSize = 0, bufY = 0, x = 0;
+      function flushL() { if (clean(buf)) lines.push({ t: clean(buf), sz: bufSize || size, y: bufY, pg: pg.n }); buf = ''; }
+      var tk = /\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<[0-9a-fA-F\s]*>|\[|\]|\/[^\s\/\[\]()<>]+|[-+]?\d*\.?\d+|[A-Za-z'"*]+/g, st = [], t;
+      function lit(sx) { var inner = sx.slice(1, -1); return inner.replace(/\\([0-7]{1,3}|[\s\S])/g, function (a, c) { if (/^[0-7]+$/.test(c)) return String.fromCharCode(parseInt(c, 8) & 255); return { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' }[c] || c; }); }
+      function hex(sx) { var h = sx.slice(1, -1).replace(/\s/g, ''); if (h.length % 2) h += '0'; var r = ''; for (var i = 0; i < h.length; i += 2) r += String.fromCharCode(parseInt(h.substr(i, 2), 16)); return r; }
+      function show(v) { if (bufY !== y && buf && lastY != null && Math.abs(bufY - y) > 0.5) flushL(); if (!buf) { bufY = y; bufSize = size; } buf += strTok(v, cur); lastY = y; }
+      while ((t = tk.exec(cs2))) {
+        var w = t[0], c0 = w[0];
+        if (c0 === '(') st.push({ s: lit(w) }); else if (c0 === '<' && w !== '<<') st.push({ s: hex(w) }); else if (c0 === '[' || c0 === ']') { if (c0 === '[') st.push({ arr: true }); else { var parts = []; while (st.length) { var q = st.pop(); if (q.arr) break; parts.unshift(q); } st.push({ a: parts }); } }
+        else if (c0 === '/') st.push({ nm: w.slice(1) }); else if (/^[-+]?\d*\.?\d+$/.test(w)) st.push({ v: parseFloat(w) });
+        else {
+          var op = w;
+          if (op === 'Tf') { var sz = st.pop(), fn = st.pop(); if (fn && fn.nm) cur = fonts[fn.nm] || null; if (sz && sz.v) size = Math.abs(sz.v); }
+          else if (op === 'Tj' || op === "'" || op === '"') { var a = st.pop(); if (op !== 'Tj') { flushL(); } if (a && a.s != null) show(a.s); }
+          else if (op === 'TJ') { var a2 = st.pop(); if (a2 && a2.a) a2.a.forEach(function (e) { if (e.s != null) show(e.s); else if (e.v != null && e.v < -250 && buf && buf.slice(-1) !== ' ') buf += ' '; }); }
+          else if (op === 'Td' || op === 'TD') { var ty = st.pop(), tx = st.pop(); if (ty && ty.v != null) { if (Math.abs(ty.v) > 0.5) { y += ty.v; } } }
+          else if (op === 'Tm') { var f6 = st.splice(-6); if (f6.length === 6) { y = f6[5].v; } }
+          else if (op === 'T*') { y -= size * 1.2; }
+          else if (op === 'BT') { flushL(); y = 0; lastY = null; } else if (op === 'ET') { flushL(); }
+          st = [];
+        }
+        if (st.length > 400) st = [];
+      }
+      flushL();
+    });
+    return lines;
+  }
+  function pdfItems(lines) {
+    var drop = {}; lines.forEach(function (l, k) { if (/(\.\s?){4,}|…{2,}/.test(l.t)) { drop[k] = 1; if (k > 0 && lines[k - 1].pg === l.pg) drop[k - 1] = 1; } if (/^\s*[-–]?\s*\d{1,4}\s*[-–]?\s*$/.test(l.t) || !/[\u0600-\u06FFA-Za-z\u00C0-\u024F]/.test(l.t)) drop[k] = 1; });
+    lines = lines.filter(function (l, k) { return !drop[k]; });
+    if (!lines.length) return [];
+    var w = {}; lines.forEach(function (l) { var k = Math.round(l.sz * 2) / 2; w[k] = (w[k] || 0) + l.t.length; });
+    var body = +Object.keys(w).sort(function (a, c) { return w[c] - w[a]; })[0];
+    var big = Object.keys(w).map(Number).filter(function (k) { return k > body * 1.12; }).sort(function (a, c) { return c - a; });
+    var runs = []; lines.forEach(function (l, i) { var rs = Math.round(l.sz * 2) / 2, p = lines[i - 1]; if (p && Math.round(p.sz * 2) / 2 === rs && p.pg === l.pg) runs[runs.length - 1].push(l); else runs.push([l]); });
+    runs.forEach(function (r) { var ch = r.reduce(function (a, x) { return a + x.t.length; }, 0), rs = Math.round(r[0].sz * 2) / 2; r.forEach(function (l) { l.hd = rs > body * 1.12 && ch <= 160 && r.length <= 3; }); });
+    var out = [], para = [], pz = 0, lastY = null, lastPg = -1;
+    function flush() { if (para.length) { out.push({ k: 'p', n: 0, t: para.join(' ') }); para = []; } }
+    lines.forEach(function (l) {
+      var rs = Math.round(l.sz * 2) / 2, hi = l.hd ? big.indexOf(rs) : -1;
+      if (hi >= 0) { flush(); var prev = out[out.length - 1]; if (prev && prev.k === 'h' && prev.n === hi + 1 && prev.sz === rs && l.pg === lastPg) prev.t += ' ' + l.t; else out.push({ k: 'h', n: Math.min(hi + 1, 6), t: l.t, sz: rs }); lastY = l.y; lastPg = l.pg; return; }
+      var k = lineKind(l.t, 0);
+      if (k) { flush(); out.push(k); lastY = l.y; lastPg = l.pg; return; }
+      var gap = lastY != null && l.pg === lastPg ? Math.abs(lastY - l.y) : 0;
+      if (para.length && gap > l.sz * 1.9) flush();
+      para.push(l.t); lastY = l.y; lastPg = l.pg;
+    });
+    flush(); return out;
+  }
+  function pdf(b) { return parsePdf(b).then(function (objs) { var ls = pdfLines(objs); return pdfItems(ls); }); }
+  function read(bytes, name) {
+    var ext = (/\.([a-z0-9]+)$/i.exec(name) || [0, ''])[1].toLowerCase(), u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (u[0] === 0x50 && u[1] === 0x4b || ext === 'docx') return docx(u).then(function (it) { return { items: it, type: 'docx' }; });
+    if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46 || ext === 'pdf') return pdf(u).then(function (it) { return { items: it, type: 'pdf' }; });
+    var txt = td(u); if (txt.indexOf('\ufffd') >= 0 && /\ufffd.*\ufffd/.test(txt.substr(0, 2000))) { try { txt = td(u, 'windows-1256'); } catch (e) { /* keep */ } }
+    return Promise.resolve({ items: textItems(txt), type: ext === 'md' || ext === 'markdown' ? 'md' : 'txt' });
+  }
+  return { read: read, textItems: textItems };
+})();
 
 G.MindMapApp = function (host, opts) {
   opts = opts || {};
@@ -262,7 +464,7 @@ G.MindMapApp = function (host, opts) {
   function b(a, label, extra, v) { return '<button type="button" data-a="' + a + '"' + (v != null ? ' data-v="' + v + '"' : '') + (extra || '') + '>' + label + '</button>'; }
   function drawTools() {
     var e = app.querySelector('#tl'); if (!e) return; var m = cur(), n = m.nodes[sel], isR = sel === m.root;
-    e.innerHTML = b('addChild', '＋ ' + T('addChild'), ' class="pri"') + b('addSib', '↵ ' + T('addSib'), isR ? ' disabled' : '') + b('edit', '✎ ' + T('edit')) + b('del', '✕ ' + T('del'), isR ? ' disabled' : '') +
+    e.innerHTML = b('addChild', '＋ ' + T('addChild'), ' class="pri"') + b('upload', '⇪ ' + T('up'), ' aria-label="' + T('upTitle') + '" title="' + T('upTitle') + '"') + b('addSib', '↵ ' + T('addSib'), isR ? ' disabled' : '') + b('edit', '✎ ' + T('edit')) + b('del', '✕ ' + T('del'), isR ? ' disabled' : '') +
       b('fold', n && n.c.length ? (n.fold ? '▸ ' : '▾ ') + T('collapse') : '▾ ' + T('collapse'), n && n.c.length ? '' : ' disabled') + '<span class="sp"></span>' +
       b('undo', '↶', ' aria-label="' + T('undo') + '" title="' + T('undo') + '"' + (hist.length ? '' : ' disabled')) + b('redo', '↷', ' aria-label="' + T('redo') + '" title="' + T('redo') + '"' + (redo.length ? '' : ' disabled')) + '<span class="sp"></span>' +
       b('zout', '−', ' aria-label="' + T('zout') + '" title="' + T('zout') + '"') + b('zin', '+', ' aria-label="' + T('zin') + '" title="' + T('zin') + '"') + b('fit', '⤢', ' aria-label="' + T('fit') + '" title="' + T('fit') + '"') +
@@ -310,7 +512,7 @@ G.MindMapApp = function (host, opts) {
       h = '<div class="sec"><h3>' + T('expTitle') + '</h3><div class="row">' + b('ex', T('exJson'), '', 'json') + b('ex', T('exMd'), '', 'md') + b('ex', T('exSvg'), '', 'svg') + (opts.standalone ? b('ex', T('exPng'), '', 'png') : '') + '</div>' +
         '<label class="lab">' + T('outLabel') + '<textarea id="out" rows="6" readonly dir="ltr">' + esc(out) + '</textarea></label>' +
         '<div class="row">' + b('copy', T('copy')) + (opts.standalone ? b('dlout', T('dl')) : '') + '</div>' +
-        '<h3>' + T('imp') + '</h3><textarea id="inp" rows="6" dir="auto" placeholder="' + esc(T('impPh')) + '"></textarea>' +
+        '<h3>' + T('upTitle') + '</h3><p class="empty">' + T('upNote') + '</p><p class="empty">' + T('upPdf') + '</p><div class="row">' + b('upload', '⇪ ' + T('up'), ' class="pri"') + '</div><h3>' + T('imp') + '</h3><textarea id="inp" rows="6" dir="auto" placeholder="' + esc(T('impPh')) + '"></textarea>' +
         '<div class="row">' + b('imp', T('impBtn'), ' class="pri"') + (opts.standalone ? '<input type="file" id="fl" accept=".json,.txt,.md,text/*,application/json" style="display:none">' + b('pick', T('impFile')) : '') + '</div></div>';
     }
     e.innerHTML = h;
@@ -396,6 +598,55 @@ G.MindMapApp = function (host, opts) {
     if (!m) return flash(T('impBad'));
     S.maps.push(m); S.cur = m.id; sel = m.root; hist = []; redo = []; persist(); tab = 'node'; drawAll(); flash(T('impOk'));
   }
+
+  /* ---------- document upload ---------- */
+  var MAXN = 700;
+  function trimT(t) { t = String(t).replace(/\s+/g, ' ').trim(); if (t.length <= 90) return [t, '']; var cut = t.lastIndexOf(' ', 88); if (cut < 40) cut = 88; return [t.substring(0, cut).replace(/[\s,;:.\-–]+$/, '') + '…', t]; }
+  function fromItems(items, name) {
+    var heads = items.filter(function (x) { return x.k === 'h'; }), structured = heads.length > 0 || items.some(function (x) { return x.k === 'l'; });
+    var m = { id: uid(), name: name, root: 'r', layout: 'both', link: 'curve', nodes: {} }, count = 1, capped = false;
+    m.nodes.r = { id: 'r', t: name, p: null, c: [], col: -1, shape: 'pill', note: '', fold: false, dx: 0, dy: 0 };
+    var h1 = heads.filter(function (x) { return x.n === 1; }), shift = 0, list = items.slice();
+    if (list.length && list[0].k === 'h' && list[0].n === (heads.length ? Math.min.apply(null, heads.map(function (x) { return x.n; })) : 1) && heads.filter(function (x) { return x.n === list[0].n; }).length === 1 && heads.length > 1) {
+      var tr = trimT(list[0].t); m.nodes.r.t = tr[0]; m.nodes.r.note = tr[1]; shift = list[0].n; list.shift();
+    }
+    var stack = [{ lvl: 0, id: 'r' }], hl = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (count >= MAXN) { capped = true; break; }
+      var it = list[i], lvl;
+      if (it.k === 'h') { hl = Math.max(1, it.n - shift); lvl = hl; } else if (it.k === 'l') lvl = hl + 1 + (it.n || 0); else lvl = hl + 1;
+      if (lvl > hl + 1 + 6) lvl = hl + 7;
+      while (stack.length > 1 && stack[stack.length - 1].lvl >= lvl) stack.pop();
+      if (lvl > stack[stack.length - 1].lvl + 1) lvl = stack[stack.length - 1].lvl + 1;
+      var tr2 = trimT(it.t), id = add(m, stack[stack.length - 1].id, tr2[0]); m.nodes[id].note = tr2[1];
+      if (it.k === 'p') m.nodes[id].shape = 'line';
+      stack.push({ lvl: lvl, id: id }); count++;
+    }
+    var folded = false;
+    if (count > 120) Object.keys(m.nodes).forEach(function (k) { var d = 0, n = m.nodes[k]; while (n && n.p) { d++; n = m.nodes[n.p]; } if (d >= 2 && m.nodes[k].c.length) { m.nodes[k].fold = true; folded = true; } });
+    return { map: m, count: count, structured: structured, capped: capped, folded: folded };
+  }
+  function pickDoc() {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = '.txt,.md,.markdown,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    i.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; app.appendChild(i);
+    i.addEventListener('change', function () { var f = i.files && i.files[0]; if (f) readDoc(f); try { app.removeChild(i); } catch (e) { /* gone */ } });
+    i.click();
+  }
+  function readDoc(f) {
+    if (f.size > 20 * 1048576) return flash(T('upBig'));
+    flash(T('upBusy'));
+    var go = function (buf) {
+      DOC.read(new Uint8Array(buf), f.name).then(function (r) {
+        var items = r.items.filter(function (x) { return x.t && x.t.trim(); });
+        if (!items.length) return flash(T('upEmpty'));
+        var base = f.name.replace(/\.[^.]+$/, '') || T('defMap'), res = fromItems(items, base);
+        S.maps.push(res.map); S.cur = res.map.id; sel = res.map.root; hist = []; redo = []; persist(); tab = 'index'; drawAll();
+        flash(T('upDone') + ': ' + res.count + ' ' + T('nodes') + ' · ' + (res.structured ? T('upHead') : T('upFlat')) + (res.capped ? ' · ' + T('upCap').replace('{n}', MAXN) : '') + (res.folded ? ' · ' + T('upFold') : ''));
+      }, function (e) { flash(e && e.message === 'nods' ? T('upNoDS') : T('upErr')); });
+    };
+    if (f.arrayBuffer) f.arrayBuffer().then(go, function () { flash(T('upErr')); });
+    else { var fr = new FileReader(); fr.onload = function () { go(fr.result); }; fr.onerror = function () { flash(T('upErr')); }; fr.readAsArrayBuffer(f); }
+  }
   function download(name, mime, data) {
     var bl = new Blob([data], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; root.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500);
   }
@@ -442,6 +693,7 @@ G.MindMapApp = function (host, opts) {
       case 'copy': { var ta = app.querySelector('#out'); if (!ta || !ta.value) break; ta.focus(); ta.select(); var ok = false; try { ok = document.execCommand && document.execCommand('copy'); } catch (e) { ok = false; } if (!ok && navigator.clipboard) { navigator.clipboard.writeText(ta.value).then(function () { flash(T('copied')); }, function () { flash(T('copyFail')); }); } else flash(ok ? T('copied') : T('copyFail')); break; }
       case 'dlout': { if (!out) break; var ext = outKind === 'json' ? 'json' : outKind === 'md' ? 'md' : 'svg'; download((m.name || 'mindmap') + '.' + ext, 'text/plain;charset=utf-8', out); break; }
       case 'imp': { var ip = app.querySelector('#inp'); doImport(ip ? ip.value : ''); break; }
+      case 'upload': pickDoc(); break;
       case 'pick': { var f = app.querySelector('#fl'); if (f) f.click(); break; }
     }
   }
@@ -521,7 +773,7 @@ G.MindMapApp = function (host, opts) {
 
 (function(){
  var KEY='mindmap-karim.v1';
- var css=":host{display:block}\n*{box-sizing:border-box}\n.mm{--bg:#f4f5f0;--panel:#fff;--ink:#1c2b2b;--mut:#5d6b6b;--line:#d5dad3;--acc:#1f6f6b;--acc2:#e8f1ee;--sel:#c9871f;--cv:#fbfbf8;--grid:#e9ebe4;--h:100dvh;\n background:var(--bg);color:var(--ink);font-family:\"Noto Naskh Arabic\",\"Segoe UI\",Tahoma,system-ui,Arial,sans-serif;font-size:15px;line-height:1.6;display:flex;flex-direction:column;height:var(--h);min-height:560px;position:relative;overflow:hidden}\n.mm.dark{--bg:#10181a;--panel:#18242a;--ink:#e6eeec;--mut:#9fb2b0;--line:#2c3c42;--acc:#4fc3b8;--acc2:#1d3335;--sel:#f0b24a;--cv:#0d1416;--grid:#162126}\n.mm button,.mm input,.mm select,.mm textarea{font:inherit;color:inherit}\n.mm button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:40px;min-width:40px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}\n.mm button:hover:not(:disabled){border-color:var(--acc)}\n.mm button:disabled{opacity:.4;cursor:not-allowed}\n.mm button.on,.mm button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}\n.mm.dark button.on,.mm.dark button.pri{color:#06201e}\n.mm button:focus-visible,.mm input:focus-visible,.mm select:focus-visible,.mm textarea:focus-visible,.mm .cv:focus-visible{outline:3px solid var(--sel);outline-offset:2px}\n.mm input,.mm select,.mm textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}\n.mm textarea{resize:vertical;min-height:80px}\n.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}\n.brand{font-weight:700;font-size:17px;color:var(--acc);display:flex;align-items:center;gap:8px;margin-inline-end:auto}\n.brand svg{width:26px;height:26px}\n.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}\n.seg button{border:0;border-radius:0;min-width:42px}\n.tools{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}\n.tools .sp{width:1px;align-self:stretch;background:var(--line);margin:0 2px}\n.tools .srch{flex:1 1 140px;min-width:120px;max-width:260px}\n.body{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}\n.mm.rtl .body{direction:rtl}\n.mm.ltr .body{direction:ltr}\n.cvw{position:relative;min-height:0;min-width:0;display:flex}\n.cv{flex:1;background:var(--cv);touch-action:none;cursor:grab;display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}\n.cv.pan{cursor:grabbing}\n.cvw .ed{position:absolute;z-index:5;border:2px solid var(--sel);border-radius:10px;padding:4px 8px;background:var(--panel);min-height:0;resize:none;text-align:center;line-height:1.4;overflow:hidden;direction:inherit}\n.hint{position:absolute;bottom:8px;inset-inline-start:10px;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;pointer-events:none;max-width:calc(100% - 20px)}\n.side{border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column;min-height:0}\n.tabs{display:flex;border-bottom:1px solid var(--line)}\n.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}\n.tabs button.on{background:var(--acc2);color:var(--ink);border-bottom-color:var(--acc)}\n.sec{padding:12px;display:grid;gap:12px;align-content:start}\n.sec h3{margin:0;font-size:14px;color:var(--mut);font-weight:600}\n.lab{display:grid;gap:4px;font-size:13px;color:var(--mut)}\n.sw{display:flex;flex-wrap:wrap;gap:8px}\n.sw button{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}\n.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}\n.row{display:flex;gap:6px;flex-wrap:wrap}\n.row>*{flex:1 1 auto}\n.mlist{display:grid;gap:6px}\n.mlist .mi{display:flex;gap:6px;align-items:center}\n.mlist .mi button.nm{flex:1;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}\n.msg{font-size:13px;color:var(--acc);min-height:1.4em}\n.foot{padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}\n.empty{color:var(--mut);font-size:13px}\n.nd text{pointer-events:none}\n@media (max-width:860px){\n .mm{height:auto;min-height:0;--ch:60vh}\n .body{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--ch,60vh) auto}\n .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}\n .tools>*{flex:0 0 auto}\n .tools .srch{width:150px;min-width:150px}\n .top .tt{display:none}\n .tabs button{padding:4px 2px;font-size:12.5px}\n .side{border-inline-start:0;border-top:1px solid var(--line);overflow:visible}\n .brand{font-size:15px}\n .tools button{min-width:44px;min-height:44px}\n .hint{display:none}\n}\n@media print{.top,.tools,.side,.foot{display:none}}\n\n.mm .tabs button.on{background:var(--acc2);color:var(--ink);border-color:transparent;border-bottom:3px solid var(--acc)}\n.mm.dark .tabs button.on{color:var(--ink)}\n\n/* paper theme */\n.mm.paper{--bg:#efe4cc;--panel:#fffaf0;--ink:#3b2f22;--mut:#7a6a55;--line:#d9c9a8;--acc:#9a4a1c;--acc2:#f3e4c6;--sel:#b4531f;--cv:#f7efdc;--grid:#e8dcc0;font-family:\"Noto Naskh Arabic\",\"Amiri\",Georgia,\"Times New Roman\",serif}\n.mm.paper .cv{background-color:#f7efdc;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(154,74,28,.10) 31px,rgba(154,74,28,.10) 32px),radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),rgba(214,190,140,.25))}\n.mm.paper .top,.mm.paper .side,.mm.paper .foot{box-shadow:inset 0 0 0 1px rgba(154,74,28,.04)}\n/* index (outline) */\n.idx{display:grid;gap:3px}\n.ix{display:flex;align-items:stretch;gap:4px;padding-inline-start:calc(var(--d) * 14px)}\n.ix .ixb{flex:1;justify-content:flex-start;gap:8px;text-align:start;white-space:normal;border-radius:8px;border:1px solid var(--line);border-inline-start:6px solid var(--bc);padding:4px 8px;min-height:40px}\n.ix .ixb .dot{width:10px;height:10px;border-radius:50%;background:var(--bc);flex:0 0 10px}\n.ix .ixb .nn{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;direction:ltr;flex:0 0 auto}\n.ix .ixb .tx{flex:1;min-width:0;overflow-wrap:anywhere}\n.ix .ixb .cn{font-size:11.5px;background:var(--bc);color:#fff;border-radius:10px;padding:0 7px;line-height:1.7}\n.ix.rt .ixb{font-weight:700;background:var(--bc);color:#fff;border-color:var(--bc)}\n.ix.rt .ixb .nn,.ix.rt .ixb .dot{display:none}\n.ix.rt .ixb .cn{background:#fff;color:var(--bc)}\n.ix.cur .ixb{box-shadow:0 0 0 2px var(--sel);background:var(--acc2)}\n.ix.rt.cur .ixb{background:var(--bc)}\n.ix .ixf{min-width:40px;padding:0}\n";
+ var css=":host{display:block}\n*{box-sizing:border-box}\n.mm{--bg:#f4f5f0;--panel:#fff;--ink:#1c2b2b;--mut:#5d6b6b;--line:#d5dad3;--acc:#1f6f6b;--acc2:#e8f1ee;--sel:#c9871f;--cv:#fbfbf8;--grid:#e9ebe4;--h:100dvh;\n background:var(--bg);color:var(--ink);font-family:\"Noto Naskh Arabic\",\"Segoe UI\",Tahoma,system-ui,Arial,sans-serif;font-size:15px;line-height:1.6;display:flex;flex-direction:column;height:var(--h);min-height:560px;position:relative;overflow:hidden}\n.mm.dark{--bg:#10181a;--panel:#18242a;--ink:#e6eeec;--mut:#9fb2b0;--line:#2c3c42;--acc:#4fc3b8;--acc2:#1d3335;--sel:#f0b24a;--cv:#0d1416;--grid:#162126}\n.mm button,.mm input,.mm select,.mm textarea{font:inherit;color:inherit}\n.mm button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:40px;min-width:40px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}\n.mm button:hover:not(:disabled){border-color:var(--acc)}\n.mm button:disabled{opacity:.4;cursor:not-allowed}\n.mm button.on,.mm button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}\n.mm.dark button.on,.mm.dark button.pri{color:#06201e}\n.mm button:focus-visible,.mm input:focus-visible,.mm select:focus-visible,.mm textarea:focus-visible,.mm .cv:focus-visible{outline:3px solid var(--sel);outline-offset:2px}\n.mm input,.mm select,.mm textarea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;width:100%}\n.mm textarea{resize:vertical;min-height:80px}\n.top{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}\n.brand{font-weight:700;font-size:17px;color:var(--acc);display:flex;align-items:center;gap:8px;margin-inline-end:auto}\n.brand svg{width:26px;height:26px}\n.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}\n.seg button{border:0;border-radius:0;min-width:42px}\n.tools{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}\n.tools .sp{width:1px;align-self:stretch;background:var(--line);margin:0 2px}\n.tools .srch{flex:1 1 140px;min-width:120px;max-width:260px}\n.body{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}\n.mm.rtl .body{direction:rtl}\n.mm.ltr .body{direction:ltr}\n.cvw{position:relative;min-height:0;min-width:0;display:flex}\n.cv{flex:1;background:var(--cv);touch-action:none;cursor:grab;display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}\n.cv.pan{cursor:grabbing}\n.cvw .ed{position:absolute;z-index:5;border:2px solid var(--sel);border-radius:10px;padding:4px 8px;background:var(--panel);min-height:0;resize:none;text-align:center;line-height:1.4;overflow:hidden;direction:inherit}\n.hint{position:absolute;bottom:8px;inset-inline-start:10px;font-size:12px;color:var(--mut);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;pointer-events:none;max-width:calc(100% - 20px)}\n.side{border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column;min-height:0}\n.tabs{display:flex;border-bottom:1px solid var(--line)}\n.tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}\n.tabs button.on{background:var(--acc2);color:var(--ink);border-bottom-color:var(--acc)}\n.sec{padding:12px;display:grid;gap:12px;align-content:start}\n.sec h3{margin:0;font-size:14px;color:var(--mut);font-weight:600}\n.lab{display:grid;gap:4px;font-size:13px;color:var(--mut)}\n.sw{display:flex;flex-wrap:wrap;gap:8px}\n.sw button{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}\n.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}\n.row{display:flex;gap:6px;flex-wrap:wrap}\n.row>*{flex:1 1 auto}\n.mlist{display:grid;gap:6px}\n.mlist .mi{display:flex;gap:6px;align-items:center}\n.mlist .mi button.nm{flex:1;justify-content:flex-start;overflow:hidden;text-overflow:ellipsis}\n.msg{font-size:13px;color:var(--acc);min-height:1.4em}\n.foot{padding:6px 12px;border-top:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}\n.empty{color:var(--mut);font-size:13px}\n.nd text{pointer-events:none}\n@media (max-width:860px){\n .mm{height:auto;min-height:0;--ch:60vh}\n .body{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--ch,60vh) auto}\n .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}\n .tools>*{flex:0 0 auto}\n .tools .srch{width:150px;min-width:150px}\n .top .tt{display:none}\n .tabs button{padding:4px 2px;font-size:12.5px}\n .side{border-inline-start:0;border-top:1px solid var(--line);overflow:visible}\n .brand{font-size:15px}\n .tools button{min-width:44px;min-height:44px}\n .hint{display:none}\n}\n@media print{.top,.tools,.side,.foot{display:none}}\n\n.mm .tabs button.on{background:var(--acc2);color:var(--ink);border-color:transparent;border-bottom:3px solid var(--acc)}\n.mm.dark .tabs button.on{color:var(--ink)}\n\n/* paper theme */\n.mm.paper{--bg:#efe4cc;--panel:#fffaf0;--ink:#3b2f22;--mut:#7a6a55;--line:#d9c9a8;--acc:#9a4a1c;--acc2:#f3e4c6;--sel:#b4531f;--cv:#f7efdc;--grid:#e8dcc0;font-family:\"Noto Naskh Arabic\",\"Amiri\",Georgia,\"Times New Roman\",serif}\n.mm.paper .cv{background-color:#f7efdc;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(154,74,28,.10) 31px,rgba(154,74,28,.10) 32px),radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),rgba(214,190,140,.25))}\n.mm.paper .top,.mm.paper .side,.mm.paper .foot{box-shadow:inset 0 0 0 1px rgba(154,74,28,.04)}\n/* index (outline) */\n.idx{display:grid;gap:3px}\n.ix{display:flex;align-items:stretch;gap:4px;padding-inline-start:calc(var(--d) * 14px)}\n.ix .ixb{flex:1;justify-content:flex-start;gap:8px;text-align:start;white-space:normal;border-radius:8px;border:1px solid var(--line);border-inline-start:6px solid var(--bc);padding:4px 8px;min-height:40px}\n.ix .ixb .dot{width:10px;height:10px;border-radius:50%;background:var(--bc);flex:0 0 10px}\n.ix .ixb .nn{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;direction:ltr;flex:0 0 auto}\n.ix .ixb .tx{flex:1;min-width:0;overflow-wrap:anywhere}\n.ix .ixb .cn{font-size:11.5px;background:var(--bc);color:#fff;border-radius:10px;padding:0 7px;line-height:1.7}\n.ix.rt .ixb{font-weight:700;background:var(--bc);color:#fff;border-color:var(--bc)}\n.ix.rt .ixb .nn,.ix.rt .ixb .dot{display:none}\n.ix.rt .ixb .cn{background:#fff;color:var(--bc)}\n.ix.cur .ixb{box-shadow:0 0 0 2px var(--sel);background:var(--acc2)}\n.ix.rt.cur .ixb{background:var(--bc)}\n.ix .ixf{min-width:40px;padding:0}\n.mm .cv text,.mm .ed{unicode-bidi:plaintext}\n";
  var mem=null;
  function ls(){try{return window.localStorage}catch(e){return null}}
  MindMapApp(document.getElementById('app'),{css:css,standalone:true,
