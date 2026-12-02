@@ -642,10 +642,10 @@ G.MindMapApp = function (host, opts) {
         var base = f.name.replace(/\.[^.]+$/, '') || T('defMap'), res = fromItems(items, base);
         S.maps.push(res.map); S.cur = res.map.id; sel = res.map.root; hist = []; redo = []; persist(); tab = 'index'; drawAll();
         flash(T('upDone') + ': ' + res.count + ' ' + T('nodes') + ' · ' + (res.structured ? T('upHead') : T('upFlat')) + (res.capped ? ' · ' + T('upCap').replace('{n}', MAXN) : '') + (res.folded ? ' · ' + T('upFold') : ''));
-      }, function (e) { flash(e && e.message === 'nods' ? T('upNoDS') : T('upErr')); });
+      }, function (e) { flash(e && e.message === 'nods' ? T('upNoDS') : T('upErr') + ' [' + String(e && e.message || e).slice(0, 40) + ']'); });
     };
-    if (f.arrayBuffer) f.arrayBuffer().then(go, function () { flash(T('upErr')); });
-    else { var fr = new FileReader(); fr.onload = function () { go(fr.result); }; fr.onerror = function () { flash(T('upErr')); }; fr.readAsArrayBuffer(f); }
+    var viaFR = function () { var fr = new FileReader(); fr.onload = function () { go(fr.result); }; fr.onerror = function () { flash(T('upErr') + ' [read]'); }; fr.readAsArrayBuffer(f); };
+    if (f.arrayBuffer) { try { f.arrayBuffer().then(go, viaFR); } catch (e) { viaFR(); } } else viaFR();
   }
   function download(name, mime, data) {
     var bl = new Blob([data], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = name; root.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 500);
