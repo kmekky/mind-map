@@ -233,7 +233,7 @@ var DOC = (function () {
     return lines;
   }
   function pdfItems(lines) {
-    var drop = {}; lines.forEach(function (l, k) { if (/(\.\s?){4,}|…{2,}/.test(l.t)) { drop[k] = 1; if (k > 0 && lines[k - 1].pg === l.pg) drop[k - 1] = 1; } if (/^\s*[-–]?\s*\d{1,4}\s*[-–]?\s*$/.test(l.t) || !/[\u0600-\u06FFA-Za-z\u00C0-\u024F]/.test(l.t)) drop[k] = 1; });
+    var drop = {}; lines.forEach(function (l, k) { if (/(\.\s?){4,}|…{2,}/.test(l.t)) { drop[k] = 1; if (k > 0 && lines[k - 1].pg === l.pg) drop[k - 1] = 1; } if (/^\s*[-–]?\s*\d{1,4}\s*[-–]?\s*$/.test(l.t) || !/[\u0600-\u06FFA-Za-z\u00C0-\u024F0-9]/.test(l.t)) drop[k] = 1; });
     lines = lines.filter(function (l, k) { return !drop[k]; });
     if (!lines.length) return [];
     var w = {}; lines.forEach(function (l) { var k = Math.round(l.sz * 2) / 2; w[k] = (w[k] || 0) + l.t.length; });
@@ -254,7 +254,25 @@ var DOC = (function () {
     });
     flush(); return out;
   }
-  function pdf(b) { return parsePdf(b).then(function (objs) { var ls = pdfLines(objs); return pdfItems(ls); }); }
+  /* Arabic in PDFs: text is stored in visual order (letters reversed) and as presentation forms. Normalize, and reverse back to logical order when the document votes visual. */
+  function arNorm(t) { try { return t.replace(/[\uFB00-\uFB06\uFB50-\uFDFF\uFE70-\uFEFF]+/g, function (x) { return x.normalize('NFKC'); }); } catch (e) { return t; } }
+  function arVisual(lines) {
+    var vis = 0, log = 0;
+    lines.forEach(function (l) { (l.t.match(/[\u0600-\u06FF]+/g) || []).forEach(function (w) {
+      if (/^ال./.test(w) || /[ةى]$/.test(w) && w.length > 2) log++;
+      if (/.لا$/.test(w) || /^[ةى]./.test(w) || /ال$/.test(w) && w.length > 3) vis++; }); });
+    return vis > log;
+  }
+  function arFlip(t) {
+    var a = Array.from(t).reverse().join('');
+    a = a.replace(/([\u064B-\u065F\u0670]+)([\u0620-\u064A\u0671-\u06D3])/g, '$2$1');
+    return a.replace(/[A-Za-z0-9\u00C0-\u024F][A-Za-z0-9\u00C0-\u024F.,:\/%@+-]*/g, function (x) { return Array.from(x).reverse().join(''); });
+  }
+  function pdf(b) { return parsePdf(b).then(function (objs) {
+    var ls = pdfLines(objs); ls.forEach(function (l) { l.t = arNorm(l.t); });
+    var mg = []; ls.forEach(function (l) { var p = mg[mg.length - 1]; if (p && p.pg === l.pg && p.sz === l.sz && Math.abs(p.y - l.y) < 0.5 && (/[\u0600-\u06FF]/.test(p.t) || /[\u0600-\u06FF]/.test(l.t))) p.t += ' ' + l.t; else mg.push({ t: l.t, sz: l.sz, y: l.y, pg: l.pg }); }); ls = mg;
+    if (arVisual(ls.filter(function (l) { return /[\u0600-\u06FF]/.test(l.t); }))) ls.forEach(function (l) { if (/[\u0600-\u06FF]/.test(l.t)) l.t = arFlip(l.t); });
+    return pdfItems(ls); }); }
   function read(bytes, name) {
     var ext = (/\.([a-z0-9]+)$/i.exec(name) || [0, ''])[1].toLowerCase(), u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     if (u[0] === 0x50 && u[1] === 0x4b || ext === 'docx') return docx(u).then(function (it) { return { items: it, type: 'docx' }; });
