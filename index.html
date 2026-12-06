@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>خريطة ذهنية · Mind Map · Carte mentale</title>
 <meta name="theme-color" content="#c4623a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style>html,body{margin:0;background:#f4f5f0}body{min-height:100dvh}#app{display:block}</style></head>
+<style>html,body{margin:0;background:#f4f5f0}body{min-height:100dvh}#app{display:block}</style><style id="instinct-fix">.tools{flex-wrap:wrap !important;overflow-x:visible !important}.top{flex-wrap:wrap !important}.brand .brandt{font:inherit;font-size:1em;font-weight:inherit;margin:0;padding:0;display:inline;line-height:1.2}.tools button,.tools .mi{flex:0 1 auto;min-width:0;max-width:100%}</style></head>
 <body><div id="app"></div>
 <script>
 /* Mind Map tool V3. One app, mounted in a shadow root. opts: {css, load(), save(json), standalone, height, onLang(lang)} */
@@ -478,7 +478,7 @@ G.MindMapApp = function (host, opts) {
     app.className = 'mm ' + (rtl ? 'rtl' : 'ltr') + (isDark() ? ' dark' : '') + (isPaper() ? ' paper' : '') + (isClay() ? ' clay' : ''); app.setAttribute('dir', rtl ? 'rtl' : 'ltr'); app.setAttribute('lang', S.lang);
     if (opts.height) { app.style.setProperty('--h', opts.height + 'px'); app.style.setProperty('--ch', Math.min(opts.height, 480) + 'px'); }
     app.innerHTML =
-      '<div class="top"><div class="brand">' + LOGO + '<span>' + T('app') + '</span></div>' +
+      '<div class="top"><div class="brand">' + LOGO + '<h1 class="brandt">' + T('app') + '</h1></div>' +
       '<div class="seg" role="group" aria-label="language">' + ['ar', 'en', 'fr'].map(function (l) { return '<button type="button" data-a="lang" data-v="' + l + '"' + (S.lang === l ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + (l === 'ar' ? 'ع' : l.toUpperCase()) + '</button>'; }).join('') + '</div>' +
       '<button type="button" data-a="theme" title="' + T('theme') + '" aria-label="' + T('theme') + '">' + (S.theme === 'dark' ? '☾' : S.theme === 'light' ? '☀' : S.theme === 'paper' ? '❡' : S.theme === 'clay' ? '❀' : '◐') + ' <span class="tt">' + T('t_' + S.theme) + '</span></button></div>' +
       '<div class="tools" id="tl"></div>' +
