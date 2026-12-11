@@ -13,10 +13,11 @@ html,body{margin:0;background:#f6ecd9;color:#4a2f1e;font-family:"Noto Naskh Arab
 #inPane{display:flex;flex-direction:column;gap:8px}
 #pasteBox{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.7;padding:10px 12px;border:1px solid #e0cdb1;border-radius:14px;background:#fffdf7;color:#4a2f1e;resize:vertical;min-height:92px}
 #pasteBox:focus{outline:2px solid #c4623a55;border-color:#c4623a}
-.mrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
-.chips{display:flex;gap:6px;flex:1 1 auto;min-width:0}
+.mrow{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.mrow #btnGo{flex:1 1 auto}
+.chips{display:flex;gap:6px;min-width:0}
 button{font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #d9c8ae;background:#fffdf7;color:#4a2f1e;cursor:pointer;line-height:1.2;white-space:nowrap}
-.chips button{flex:1 1 0;min-width:0;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
+.chips button{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
 button.on{background:#4a2f1e;color:#fff8ea;border-color:#4a2f1e}
 button.pri{background:#c4623a;border-color:#c4623a;color:#fff;font-weight:600}
 button.ghost{color:#8a6b52;padding:9px 10px}
@@ -40,12 +41,12 @@ button.ghost{color:#8a6b52;padding:9px 10px}
   <main id="panes">
     <section id="inPane">
       <textarea id="pasteBox" rows="4" dir="auto" placeholder="الصق النص هنا…"></textarea>
+      <div class="chips" id="modes" role="group">
+        <button type="button" data-mode="map">خريطة</button>
+        <button type="button" data-mode="info">إنفوجرافيك</button>
+        <button type="button" data-mode="both" class="on">الاثنين</button>
+      </div>
       <div class="mrow">
-        <div class="chips" id="modes" role="group">
-          <button type="button" data-mode="map">خريطة</button>
-          <button type="button" data-mode="info">إنفوجرافيك</button>
-          <button type="button" data-mode="both" class="on">الاثنين</button>
-        </div>
         <button type="button" id="btnFile" class="ghost" title="رفع مستند">مستند</button>
         <button type="button" id="btnGo" class="pri">حوّل</button>
       </div>
