@@ -1,7 +1,7 @@
 /* Mind map + infographic: shared AI client, infographic renderer, page shell. */
 (function () {
   'use strict';
-  var AI_EP = 'https://flat-mode-618f.kmekky-invest.workers.dev/';
+  var AI_EP = 'https://ai.mekkycs.com/';
   var AI_TOKEN = 'mm_ff7def51bd79508c2413116bce7accb5';
   var KEY = 'mindmap-karim.v1';
   var FONT = '"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,Arial,sans-serif';
