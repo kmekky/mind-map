@@ -9,15 +9,15 @@
   var L = {
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'رفع مستند', text: 'نص', go: 'تحويل بالـAI',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'تعذّر التحويل بالذكاء الاصطناعي',
-      empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', dl: 'تنزيل الاثنين', need: 'ارفع مستندًا أو الصق نصًا أولًا',
+      empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
       mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'تعذّر بناء الإنفوجرافيك', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'Upload a document', text: 'Text', go: 'Convert with AI',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'AI conversion failed',
-      empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', dl: 'Download both', need: 'Upload a document or paste text first',
+      empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
       mapDone: 'mind map', infoDone: 'infographic', noInfo: 'Could not build the infographic', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
     fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Téléverser un document', text: 'Texte', go: 'Convertir par IA',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'La conversion par IA a échoué',
-      empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', dl: 'Télécharger les deux', need: 'Téléversez un document ou collez du texte',
+      empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
       mapDone: 'carte', infoDone: 'infographie', noInfo: "Impossible de construire l'infographie", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
@@ -185,6 +185,13 @@
   }
 
   /* ---------- map app ---------- */
+  var opts_css = (window.MM_CSS || '') + '\n' +
+    '.top,.tools,.side,.foot,.hint{display:none !important}' +
+    '.body{display:block !important;grid-template-columns:none !important;grid-template-rows:none !important;min-height:0 !important}' +
+    '.mm{height:var(--h) !important;min-height:0 !important;background:transparent !important}' +
+    '.cvw{margin:0 !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important}' +
+    '.cv{background:transparent !important;border-radius:0 !important}';
+
   function mapOpts() {
     return {
       css: opts_css,
@@ -193,71 +200,77 @@
       aiConvert: function (text, name, cb) { aiCall('map', text, name, cb); },
       mapFromTree: treeToMap,
       load: function () {
-        var raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
-        var st = null; try { st = raw ? JSON.parse(raw) : null; } catch (e) { st = null; }
-        if (!st || !st.maps || !st.maps.length) st = { v: 1, lang: lang, theme: theme, claySet: 1, cur: '', maps: [] };
-        if (pendingMap) { st.maps.push(pendingMap); st.cur = pendingMap.id; pendingMap = null; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* full */ } }
-        st.lang = lang; st.theme = theme; if (!st.claySet) st.claySet = 1;
+        var st = { v: 1, lang: lang, theme: theme, claySet: 1, cur: '', maps: [] };
+        if (pendingMap) { st.maps.push(pendingMap); st.cur = pendingMap.id; pendingMap = null; }
+        st.lang = lang; st.theme = theme;
         return JSON.stringify(st);
       },
-      save: function (j) { try { localStorage.setItem(KEY, j); return true; } catch (e) { return false; } },
-      onLang: function (l) { if (L[l] && l !== lang) { lang = l; syncLang(); } }
+      save: function () { return true; },
+      onLang: function () { }
     };
   }
-  var opts_css = window.MM_CSS || '';
-  function mapHeight() {
-    var bar = 56, panes = document.getElementById('panes');
-    var h = (window.innerHeight || 700) - bar - 16;
-    if (mode === 'both' && window.innerWidth > 860) h = Math.round(h * 0.92);
-    return Math.max(420, h);
-  }
+  function mapHeight() { return Math.max(240, Math.min(400, Math.round((window.innerHeight || 700) * 0.4))); }
+
+  function appRoot() { var h = document.getElementById('app'); var k = h && h.firstElementChild; return k && k.shadowRoot ? k.shadowRoot : null; }
+
   function buildMap() {
     var host = document.getElementById('app'); if (!host) return;
     host.innerHTML = '';
     var d = document.createElement('div'); host.appendChild(d);
     mapApp = window.MindMapApp(d, mapOpts());
-    setTimeout(function () { try { if (mapApp && mapApp.fit) mapApp.fit(); } catch (e) { /* keep view */ } }, 350);
+    setTimeout(function () { try { mapApp.fit(); } catch (e) { /* keep */ } tightMap(); }, 420);
+  }
+  /* shrink the canvas to the map itself so no empty space is left under it */
+  function tightMap() {
+    var sr = appRoot(); if (!sr) return;
+    var g = sr.querySelector('.vp'), el = sr.querySelector('.mm'); if (!g || !el) return;
+    var tr = g.getAttribute('transform') || '', m = tr.match(/scale\(([-\d.]+)\)/), k = m ? parseFloat(m[1]) : 1;
+    var bb; try { bb = g.getBBox(); } catch (e) { return; }
+    var hpx = Math.round(bb.height * k) + 34;
+    var maxH = Math.round((window.innerHeight || 700) * 0.62);
+    hpx = Math.max(220, Math.min(maxH, hpx));
+    el.style.setProperty('--h', hpx + 'px'); el.style.setProperty('--ch', hpx + 'px');
+    setTimeout(function () { try { mapApp.fit(); } catch (e) { /* keep */ } }, 90);
   }
   function destroyMap() { var host = document.getElementById('app'); if (host) host.innerHTML = ''; mapApp = null; }
 
   /* ---------- shell ---------- */
   function msg(t) { var e = document.getElementById('msg'); if (e) e.textContent = t || ''; }
+  function el(id) { return document.getElementById(id); }
   function syncLang() {
     document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    var b = document.querySelectorAll('#langs button');
-    for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute('data-l') === lang ? 'on' : '';
-    document.getElementById('ttl').textContent = T('ttl');
-    document.getElementById('btnFile').textContent = T('file');
-    document.getElementById('btnText').textContent = T('text');
-    document.getElementById('btnGo').textContent = T('go');
-    document.getElementById('btnPal').textContent = T('pal');
-    document.getElementById('btnBoth').textContent = T('dl');
-    var pb = document.getElementById('pasteBox'); if (pb) pb.placeholder = T('pastePh');
+    if (el('ttl')) el('ttl').textContent = T('ttl');
+    if (el('btnFile')) el('btnFile').textContent = T('file');
+    if (el('btnGo')) el('btnGo').textContent = T('go');
+    if (el('btnDl')) el('btnDl').textContent = T('dl');
+    if (el('btnClear')) el('btnClear').textContent = T('clear');
+    var pb = el('pasteBox'); if (pb) pb.placeholder = T('pastePh');
     var mb = document.querySelectorAll('#modes button');
     for (var j = 0; j < mb.length; j++) mb[j].textContent = T(mb[j].getAttribute('data-mode'));
-    renderInfo();
   }
   function applyMode() {
     var mb = document.querySelectorAll('#modes button');
     for (var i = 0; i < mb.length; i++) mb[i].className = mb[i].getAttribute('data-mode') === mode ? 'on' : '';
-    var mp = document.getElementById('mapPane'), ip = document.getElementById('infoPane');
-    mp.hidden = mode === 'info'; ip.hidden = mode === 'map';
     document.body.setAttribute('data-mode', mode);
-    if (mode === 'info') destroyMap(); else buildMap();
-    renderInfo();
+    showResult();
   }
-  function applyTheme() {
-    var map = { clay: 0, light: 1, dark: 2, paper: 3 };
-    pal = map[theme] != null ? map[theme] : 0;
-    document.body.setAttribute('data-theme', theme);
-    if (mapApp) buildMap();
-    renderInfo();
+  function showResult() {
+    var hasMap = !!mapApp, hasInfo = !!infoData;
+    var mp = el('mapPane'), ip = el('infoPane'), rb = el('resBar');
+    if (mp) mp.hidden = !(hasMap && mode !== 'info');
+    if (ip) ip.hidden = !(hasInfo && mode !== 'map');
+    if (rb) rb.hidden = !(hasMap || hasInfo);
+  }
+  function clearAll() {
+    destroyMap(); infoData = null; pendingMap = null;
+    var out = el('infoOut'); if (out) out.innerHTML = '';
+    var pb = el('pasteBox'); if (pb) { pb.value = ''; pb.rows = 4; }
+    msg(''); showResult();
   }
 
   function convert(text, name) {
     if (!text || !text.trim()) return msg(T('need'));
     msg(T('busy'));
-    var pw = document.getElementById('pasteWrap'); if (pw) pw.hidden = true;
     var op = mode === 'both' ? 'both' : mode;
     aiCall(op, text, name, function (err, j) {
       var okMap = false, okInfo = false, nodes = 0;
@@ -265,13 +278,16 @@
         if ((op === 'map' || op === 'both') && j.map) { var m = treeToMap(j.map, name); if (m) { pendingMap = m; nodes = Object.keys(m.nodes).length; okMap = true; } }
         if ((op === 'info' || op === 'both') && j.infographic) { infoData = j.infographic; okInfo = true; }
       }
-      if (mode !== 'info') buildMap();
-      renderInfo();
+      if (okMap && mode !== 'info') buildMap();
+      if (okInfo || okMap) renderInfo();
+      showResult();
       if (okMap || okInfo) {
         var parts = [];
         if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + (lang === 'ar' ? 'عقدة' : lang === 'fr' ? 'nœuds' : 'nodes'));
         if (okInfo) parts.push(T('infoDone'));
         msg(T('ok') + ' · ' + parts.join(' · '));
+        var pb = el('pasteBox'); if (pb && window.innerWidth < 700) { pb.rows = 2; }
+        setTimeout(function () { var t = el('mapPane'); if (t && !t.hidden) { try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* noop */ } } }, 500);
       } else {
         msg(T('bad') + (err && err.message ? ' [' + err.message + ']' : ''));
       }
@@ -290,7 +306,9 @@
       window.MM_DOC.read(bytes, f.name).then(function (r) {
         var items = r.items.filter(function (x) { return x.t && x.t.trim(); });
         if (!items.length) return msg(T('empty'));
-        convert(items.map(function (x) { return x.t; }).join('\n'), name);
+        var txt = items.map(function (x) { return x.t; }).join('\n');
+        var pb = el('pasteBox'); if (pb) pb.value = txt.slice(0, 4000);
+        convert(txt, name);
       }, function (e) { msg(T('bad') + ' [' + String((e && e.message) || e).slice(0, 40) + ']'); });
     };
     fr.onerror = function () { msg(T('bad')); };
@@ -298,7 +316,9 @@
   }
 
   function init() {
-    document.getElementById('btnFile').addEventListener('click', function () {
+    window.onbeforeunload = null; window.addEventListener('beforeunload', function () { /* no prompt, nothing autosaved */ });
+
+    el('btnFile').addEventListener('click', function () {
       var i = document.createElement('input'); i.type = 'file';
       i.accept = '.txt,.md,.markdown,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       i.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
@@ -306,33 +326,25 @@
       i.addEventListener('change', function () { var f = i.files && i.files[0]; if (f) readFile(f); i.remove(); });
       i.click();
     });
-    document.getElementById('btnText').addEventListener('click', function () {
-      var w = document.getElementById('pasteWrap'); w.hidden = !w.hidden;
-      if (!w.hidden) document.getElementById('pasteBox').focus();
-    });
-    document.getElementById('btnGo').addEventListener('click', function () {
-      var t = document.getElementById('pasteBox').value;
-      if (!t.trim()) { var w = document.getElementById('pasteWrap'); w.hidden = false; return msg(T('need')); }
+    el('btnGo').addEventListener('click', function () {
+      var t = el('pasteBox').value;
+      if (!t.trim()) return msg(T('need'));
       convert(t, '');
     });
     var mb = document.querySelectorAll('#modes button');
     for (var i = 0; i < mb.length; i++) mb[i].addEventListener('click', function (e) { mode = e.currentTarget.getAttribute('data-mode'); applyMode(); });
-    var lb = document.querySelectorAll('#langs button');
-    for (var k = 0; k < lb.length; k++) lb[k].addEventListener('click', function (e) { lang = e.currentTarget.getAttribute('data-l'); syncLang(); buildMap(); });
-    document.getElementById('btnTheme').addEventListener('click', function () {
-      theme = theme === 'clay' ? 'light' : theme === 'light' ? 'paper' : theme === 'paper' ? 'dark' : 'clay';
-      applyTheme();
-    });
-    document.getElementById('btnPal').addEventListener('click', function () { pal = (pal + 1) % PALS.length; renderInfo(); });
-    document.getElementById('btnSvg').addEventListener('click', function () { var s = infoSvgString(); if (s) download('infographic.svg', 'image/svg+xml;charset=utf-8', s); });
-    document.getElementById('btnPng').addEventListener('click', function () { infoPng(); });
-    document.getElementById('btnPdf').addEventListener('click', function () { window.print(); });
-    document.getElementById('btnBoth').addEventListener('click', function () {
-      infoPng(function () { if (mapApp && mapApp.exportPng) mapApp.exportPng(); });
+    el('btnClear').addEventListener('click', clearAll);
+    el('btnDl').addEventListener('click', function () {
+      if (mapApp && infoData) { infoPng(function () { if (mapApp && mapApp.exportPng) mapApp.exportPng(); }); }
+      else if (infoData) { infoPng(); }
+      else if (mapApp && mapApp.exportPng) { mapApp.exportPng(); }
     });
     var rt = 0;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { renderInfo(); if (mapApp) buildMap(); }, 400); });
-    syncLang(); applyMode(); applyTheme();
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { renderInfo(); if (mapApp) { buildMap(); } }, 400);
+    });
+    syncLang(); applyMode(); renderInfo();
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js')['catch'](function () { /* offline only */ }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
