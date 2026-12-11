@@ -327,7 +327,7 @@
         if (okInfo) parts.push(T('infoDone') + (usedLocal ? ' (' + T('localNote') + ')' : ''));
         var fails = [];
 
-        if ((op === 'map' || op === 'both') && !okMap) fails.push(T('mapFail'));
+        if (mode !== 'info' && !okMap) fails.push(T('mapFail'));
         msg(T('ok') + (parts.length ? ' · ' + parts.join(' · ') : '') + (fails.length ? ' · ' + fails.join(' · ') : ''));
         var pb = el('pasteBox'); if (pb && window.innerWidth < 700) { pb.rows = 2; }
         setTimeout(function () { var t = el('mapPane'); if (t && !t.hidden) { try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* noop */ } } }, 500);
