@@ -323,7 +323,7 @@
       showResult();
       if (okMap || okInfo) {
         var parts = [];
-        if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + (lang === 'ar' ? 'عقدة' : lang === 'fr' ? 'nœuds' : 'nodes'));
+        if (okMap && mode !== 'info') parts.push(T('mapDone') + ': ' + nodes + ' ' + (lang === 'ar' ? 'عقدة' : lang === 'fr' ? 'nœuds' : 'nodes'));
         if (okInfo) parts.push(T('infoDone') + (usedLocal ? ' (' + T('localNote') + ')' : ''));
         var fails = [];
 
