@@ -6,65 +6,55 @@
 html,body{margin:0;background:#f6ecd9;color:#4a2f1e;font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,Arial,sans-serif}
 [hidden]{display:none !important}
 #shell{min-height:100dvh;display:flex;flex-direction:column}
-.mmbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:#fff8ea;border-bottom:1px solid #e6d6bd;position:sticky;top:0;z-index:9}
-.mmbar h1{font-size:16px;margin:0;font-weight:700;white-space:nowrap}
-.mmbar button{font:inherit;font-size:13px;padding:6px 11px;border-radius:10px;border:1px solid #d9c8ae;background:#fffdf7;color:#4a2f1e;cursor:pointer;line-height:1.2}
-.mmbar button.on{background:#4a2f1e;color:#fff8ea;border-color:#4a2f1e}
-.mmbar button.pri{background:#c4623a;border-color:#c4623a;color:#fff}
-.mmbar .chips,.mmbar .acts,.mmbar .langs{display:flex;gap:6px;flex-wrap:wrap}
-.mmbar .langs button{padding:6px 8px;min-width:34px}
-.mmbar .msg{font-size:12px;color:#8a6b52;flex:1 1 160px;min-width:0}
-#pasteWrap{padding:8px 12px;background:#fffdf7;border-bottom:1px solid #e6d6bd}
-#pasteWrap textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid #d9c8ae;border-radius:10px;background:#fff}
-#panes{display:flex;flex-direction:column;gap:12px;padding:10px 12px 24px;flex:1;min-width:0}
-#mapPane,#infoPane,#infoOut{min-width:0}
-#infoOut svg{max-width:100%;height:auto}
-#mapPane{min-height:420px}
-#infoPane{background:#fffdf7;border:1px solid #e6d6bd;border-radius:14px;padding:10px}
-.infobar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.infobar button{font:inherit;font-size:13px;padding:6px 11px;border-radius:10px;border:1px solid #d9c8ae;background:#fffdf7;color:#4a2f1e;cursor:pointer}
-.infobar button.pri{background:#c4623a;border-color:#c4623a;color:#fff}
-#infoOut .empty{color:#8a6b52;font-size:14px;margin:8px 4px}
-body[data-theme="dark"]{background:#10181a;color:#eef3f1}
-body[data-theme="dark"] .mmbar,body[data-theme="dark"] #infoPane,body[data-theme="dark"] #pasteWrap{background:#16262a;border-color:#24383c;color:#eef3f1}
-body[data-theme="dark"] .mmbar button,body[data-theme="dark"] .infobar button{background:#1d3034;border-color:#2d4448;color:#eef3f1}
-body[data-theme="paper"]{background:#f6f1ea}
-@media (max-width:520px){.mmbar h1{font-size:14px;width:100%}.mmbar .msg{flex:1 1 100%}}
-@media print{body>*:not(#shell),.mmbar,.infobar,#mapPane,#pasteWrap{display:none !important}#shell,#panes,#infoPane{border:0;padding:0;margin:0;background:#fff}#infoOut{width:100%}}
+.mmbar{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
+.mmbar h1{font-size:15px;margin:0;font-weight:700;opacity:.85;white-space:nowrap}
+.mmbar .msg{font-size:12.5px;color:#8a6b52;flex:1;min-width:0}
+#panes{display:flex;flex-direction:column;gap:10px;padding:0 12px 18px;flex:1;min-width:0}
+#inPane{display:flex;flex-direction:column;gap:8px}
+#pasteBox{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.7;padding:10px 12px;border:1px solid #e0cdb1;border-radius:14px;background:#fffdf7;color:#4a2f1e;resize:vertical;min-height:92px}
+#pasteBox:focus{outline:2px solid #c4623a55;border-color:#c4623a}
+.mrow{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.chips{display:flex;gap:6px;flex:1 1 auto;min-width:0}
+button{font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #d9c8ae;background:#fffdf7;color:#4a2f1e;cursor:pointer;line-height:1.2;white-space:nowrap}
+.chips button{flex:1 1 0;min-width:0;padding:9px 4px;overflow:hidden;text-overflow:ellipsis}
+button.on{background:#4a2f1e;color:#fff8ea;border-color:#4a2f1e}
+button.pri{background:#c4623a;border-color:#c4623a;color:#fff;font-weight:600}
+button.ghost{color:#8a6b52;padding:9px 10px}
+#mapPane,#infoPane,#resBar{min-width:0}
+#mapPane{background:#fffdf7;border:1px solid #e6d6bd;border-radius:14px;overflow:hidden;padding:0}
+#app{display:block;min-width:0}
+#infoPane{background:#fffdf7;border:1px solid #e6d6bd;border-radius:14px;padding:8px}
+#infoOut svg{max-width:100%;height:auto;display:block;margin:0 auto}
+#infoOut .empty{color:#8a6b52;font-size:14px;margin:6px 4px}
+#resBar{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:520px){.mmbar h1{font-size:14px}}
+@media print{.mmbar,#inPane,#resBar,#mapPane{display:none !important}}
 </style>
 </head>
 <body>
 <div id="shell">
   <header class="mmbar">
     <h1 id="ttl">خريطة ذهنية وإنفوجرافيك</h1>
-    <div class="chips" id="modes" role="group">
-      <button type="button" data-mode="map">خريطة</button>
-      <button type="button" data-mode="info">إنفوجرافيك</button>
-      <button type="button" data-mode="both">الاثنين</button>
-    </div>
-    <div class="acts">
-      <button type="button" id="btnFile" class="pri">رفع مستند</button>
-      <button type="button" id="btnText">نص</button>
-      <button type="button" id="btnGo" class="pri">تحويل بالـAI</button>
-    </div>
-    <div class="langs" id="langs" role="group">
-      <button type="button" data-l="ar">ع</button><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button>
-    </div>
-    <button type="button" id="btnTheme" title="الوضع" aria-label="الوضع">◐</button>
     <span class="msg" id="msg"></span>
   </header>
-  <div id="pasteWrap" hidden><textarea id="pasteBox" rows="5" dir="auto"></textarea></div>
   <main id="panes">
-    <section id="mapPane"><div id="app"></div></section>
-    <section id="infoPane">
-      <div class="infobar">
-        <button type="button" id="btnPal">اللوحة</button>
-        <button type="button" id="btnSvg">SVG</button>
-        <button type="button" id="btnPng">PNG</button>
-        <button type="button" id="btnPdf">PDF</button>
-        <button type="button" id="btnBoth" class="pri">تنزيل الاثنين</button>
+    <section id="inPane">
+      <textarea id="pasteBox" rows="4" dir="auto" placeholder="الصق النص هنا…"></textarea>
+      <div class="mrow">
+        <div class="chips" id="modes" role="group">
+          <button type="button" data-mode="map">خريطة</button>
+          <button type="button" data-mode="info">إنفوجرافيك</button>
+          <button type="button" data-mode="both" class="on">الاثنين</button>
+        </div>
+        <button type="button" id="btnFile" class="ghost" title="رفع مستند">مستند</button>
+        <button type="button" id="btnGo" class="pri">حوّل</button>
       </div>
-      <div id="infoOut"></div>
+    </section>
+    <section id="mapPane" hidden><div id="app"></div></section>
+    <section id="infoPane" hidden><div id="infoOut"></div></section>
+    <section id="resBar" hidden>
+      <button type="button" id="btnClear">مسح</button>
+      <button type="button" id="btnDl" class="pri">تنزيل</button>
     </section>
   </main>
 </div>
