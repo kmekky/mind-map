@@ -10,15 +10,15 @@
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'تعذّر التحويل بالذكاء الاصطناعي',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
-      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'تعذّر بناء الإنفوجرافيك', infoFail: 'الإنفوجرافيك تعذّر، جرّب تاني', mapFail: 'الخريطة تعذّرت، جرّب تاني', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
+      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'تعذّر بناء الإنفوجرافيك', infoFail: 'الإنفوجرافيك تعذّر، جرّب تاني', localNote: 'نسخة محلية', mapFail: 'الخريطة تعذّرت، جرّب تاني', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'AI conversion failed',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
-      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'Could not build the infographic', infoFail: 'infographic failed, try again', mapFail: 'mind map failed, try again', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
+      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'Could not build the infographic', infoFail: 'infographic failed, try again', localNote: 'local copy', mapFail: 'mind map failed, try again', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
     fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'La conversion par IA a échoué',
       empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
-      mapDone: 'carte', infoDone: 'infographie', noInfo: "Impossible de construire l'infographie", infoFail: "l'infographie a échoué, réessayez", mapFail: 'la carte a échoué, réessayez', readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
+      mapDone: 'carte', infoDone: 'infographie', noInfo: "Impossible de construire l'infographie", infoFail: "l'infographie a échoué, réessayez", localNote: 'version locale', mapFail: 'la carte a échoué, réessayez', readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
   var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, pendingMap = null, mapApp = null, infoData = null;
@@ -33,6 +33,7 @@
     var done = false, to = setTimeout(function () { if (!done) { done = true; cb(new Error('timeout')); } }, 150000);
     function end(err, j) { if (done) return; done = true; clearTimeout(to); cb(err, j); }
     try {
+      if (/[?&]fail=1/.test(location.search)) { return end(new Error('simulated')); }
       fetch(AI_EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', 'X-MM-Token': AI_TOKEN }, body: body, redirect: 'follow' })
         .then(function (r) { return r.text(); })
         .then(function (t) {
@@ -184,6 +185,40 @@
     im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
+  /* ---------- local infographic fallback (always produces an output) ---------- */
+  function localInfoFromTree(t, name) {
+    var kids = (t && t.children) || [];
+    var secs = [];
+    for (var i = 0; i < kids.length && secs.length < 6; i++) {
+      var c = kids[i], pts = [];
+      (c.children || []).forEach(function (g) { if (g && g.t && pts.length < 4) pts.push(String(g.t).slice(0, 110)); });
+      if (!pts.length && c.t) pts = [String(c.t).slice(0, 110)];
+      if (c.t) secs.push({ h: String(c.t).slice(0, 30), pts: pts });
+    }
+    return {
+      title: String((t && t.title) || name || 'إنفوجرافيك').slice(0, 60),
+      subtitle: kids.length ? ('ملخص في ' + kids.length + ' محاور') : '',
+      stats: [], sections: secs, footer: ''
+    };
+  }
+  function localInfoFromText(text, name) {
+    var parts = String(text || '').split(/[\n،؛.!؟]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 4; });
+    if (!parts.length) parts = ['لا يوجد نص كافٍ'];
+    var n = Math.min(4, Math.max(1, Math.ceil(parts.length / 3)));
+    var per = Math.ceil(parts.length / n), secs = [];
+    for (var i = 0; i < n; i++) {
+      var chunk = parts.slice(i * per, (i + 1) * per);
+      if (!chunk.length) continue;
+      secs.push({ h: 'المحور ' + (i + 1), pts: chunk.slice(0, 4).map(function (x) { return x.slice(0, 110); }) });
+    }
+    return { title: String(name || 'إنفوجرافيك').slice(0, 60), subtitle: '', stats: [], sections: secs, footer: '' };
+  }
+  function localInfo(tree, text, name) {
+    var built = localInfoFromTree(tree, name);
+    if (!built.sections.length) built = localInfoFromText(text, name);
+    return built;
+  }
+
   /* ---------- map app ---------- */
   var opts_css = (window.MM_CSS || '') + '\n' +
     '.top,.tools,.side,.foot,.hint{display:none !important}' +
@@ -271,12 +306,17 @@
   function convert(text, name) {
     if (!text || !text.trim()) return msg(T('need'));
     msg(T('busy'));
-    var op = mode === 'both' ? 'both' : mode;
+    var op = mode === 'map' ? 'map' : 'both';
     aiCall(op, text, name, function (err, j) {
-      var okMap = false, okInfo = false, nodes = 0;
+      var okMap = false, okInfo = false, nodes = 0, usedLocal = false;
       if (!err && j) {
         if ((op === 'map' || op === 'both') && j.map) { var m = treeToMap(j.map, name); if (m) { pendingMap = m; nodes = Object.keys(m.nodes).length; okMap = true; } }
-        if ((op === 'info' || op === 'both') && j.infographic) { infoData = j.infographic; okInfo = true; }
+        if ((op === 'info' || op === 'both')) {
+          if (j.infographic) { infoData = j.infographic; okInfo = true; }
+          else { infoData = localInfo(j.map, text, name); okInfo = true; usedLocal = true; }
+        }
+      } else if (op === 'both' || op === 'info') {
+        infoData = localInfo(null, text, name); okInfo = true; usedLocal = true;
       }
       if (okMap && mode !== 'info') buildMap();
       if (okInfo || okMap) renderInfo();
@@ -284,9 +324,9 @@
       if (okMap || okInfo) {
         var parts = [];
         if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + (lang === 'ar' ? 'عقدة' : lang === 'fr' ? 'nœuds' : 'nodes'));
-        if (okInfo) parts.push(T('infoDone'));
+        if (okInfo) parts.push(T('infoDone') + (usedLocal ? ' (' + T('localNote') + ')' : ''));
         var fails = [];
-        if ((op === 'info' || op === 'both') && !okInfo) fails.push(T('infoFail'));
+
         if ((op === 'map' || op === 'both') && !okMap) fails.push(T('mapFail'));
         msg(T('ok') + (parts.length ? ' · ' + parts.join(' · ') : '') + (fails.length ? ' · ' + fails.join(' · ') : ''));
         var pb = el('pasteBox'); if (pb && window.innerWidth < 700) { pb.rows = 2; }
