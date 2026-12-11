@@ -7,18 +7,18 @@
   var FONT = '"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,Arial,sans-serif';
 
   var L = {
-    ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'رفع مستند', text: 'نص', go: 'تحويل بالـAI',
+    ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'تعذّر التحويل بالذكاء الاصطناعي',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
-      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'تعذّر بناء الإنفوجرافيك', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
-    en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'Upload a document', text: 'Text', go: 'Convert with AI',
+      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'تعذّر بناء الإنفوجرافيك', infoFail: 'الإنفوجرافيك تعذّر، جرّب تاني', mapFail: 'الخريطة تعذّرت، جرّب تاني', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
+    en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'AI conversion failed',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
-      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'Could not build the infographic', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
-    fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Téléverser un document', text: 'Texte', go: 'Convertir par IA',
+      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'Could not build the infographic', infoFail: 'infographic failed, try again', mapFail: 'mind map failed, try again', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
+    fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'La conversion par IA a échoué',
       empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
-      mapDone: 'carte', infoDone: 'infographie', noInfo: "Impossible de construire l'infographie", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
+      mapDone: 'carte', infoDone: 'infographie', noInfo: "Impossible de construire l'infographie", infoFail: "l'infographie a échoué, réessayez", mapFail: 'la carte a échoué, réessayez', readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
   var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, pendingMap = null, mapApp = null, infoData = null;
@@ -285,7 +285,10 @@
         var parts = [];
         if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + (lang === 'ar' ? 'عقدة' : lang === 'fr' ? 'nœuds' : 'nodes'));
         if (okInfo) parts.push(T('infoDone'));
-        msg(T('ok') + ' · ' + parts.join(' · '));
+        var fails = [];
+        if ((op === 'info' || op === 'both') && !okInfo) fails.push(T('infoFail'));
+        if ((op === 'map' || op === 'both') && !okMap) fails.push(T('mapFail'));
+        msg(T('ok') + (parts.length ? ' · ' + parts.join(' · ') : '') + (fails.length ? ' · ' + fails.join(' · ') : ''));
         var pb = el('pasteBox'); if (pb && window.innerWidth < 700) { pb.rows = 2; }
         setTimeout(function () { var t = el('mapPane'); if (t && !t.hidden) { try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* noop */ } } }, 500);
       } else {
