@@ -316,7 +316,8 @@
   }
 
   function init() {
-    window.onbeforeunload = null; window.addEventListener('beforeunload', function () { /* no prompt, nothing autosaved */ });
+    window.onbeforeunload = null;
+    try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ }
 
     el('btnFile').addEventListener('click', function () {
       var i = document.createElement('input'); i.type = 'file';
