@@ -29,10 +29,15 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- AI call ---------- */
-  function aiCall(op, text, name, cb) {
+  var AI_WAIT = 25000;
+  function aiCall(op, text, name, cb, lateCb) {
     var body = JSON.stringify({ op: op, text: String(text).slice(0, 120000), lang: lang, name: name || '' });
-    var done = false, to = setTimeout(function () { if (!done) { done = true; cb(new Error('timeout')); } }, 150000);
-    function end(err, j) { if (done) return; done = true; clearTimeout(to); cb(err, j); }
+    var done = false, late = false;
+    var to = setTimeout(function () { if (!done) { done = true; late = true; cb(new Error('timeout')); } }, AI_WAIT);
+    function end(err, j) {
+      if (!done) { done = true; clearTimeout(to); cb(err, j); return; }
+      if (late && !err && j && j.ok !== false && lateCb) { late = false; lateCb(j); }
+    }
     try {
       if (/[?&]fail=1/.test(location.search)) { return end(new Error('simulated')); }
       fetch(AI_EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', 'X-MM-Token': AI_TOKEN }, body: body, redirect: 'follow' })
@@ -1000,7 +1005,7 @@
     cancelAnimationFrame(busyRaf);
     (function tick() {
       var t = (Date.now() - busyStart) / 1000;
-      var v = Math.min(96, 100 * (1 - Math.exp(-t / 26)));
+      var v = Math.min(96, 100 * (1 - Math.exp(-t / 7)));
       var pct = el('busyPct'), bb = el('busyBar');
       if (pct) pct.textContent = Math.round(v) + T('pct');
       if (bb) bb.style.width = v.toFixed(1) + '%';
@@ -1017,13 +1022,16 @@
     busyHide = setTimeout(function () { if (el('busy')) el('busy').hidden = true; }, 750);
   }
   function clearAll() {
+    convSeq++;
     destroyMap(); infoData = null; pendingMap = null; lastState = null; mapMode = 'none'; infoMode = 'none'; paintModes();
     var out = el('infoOut'); if (out) out.innerHTML = '';
     var pb = el('pasteBox'); if (pb) { pb.value = ''; pb.rows = 4; }
     toast(''); renderInfo(); applyView();
   }
+  var convSeq = 0;
   function convert(text, name) {
     if (!text || !text.trim()) return toast(T('need'));
+    var mySeq = ++convSeq;
     showBusy(T('busyShort'));
     aiCall('both', text, name, function (err, j) {
       var okMap = false, okInfo = false, nodes = 0, usedLocal = false, usedLocalMap = false;
@@ -1056,6 +1064,17 @@
         finishBusy();
         toast(T('bad') + (err && err.message ? ' [' + err.message + ']' : ''));
       }
+    }, function (j) {
+      if (mySeq !== convSeq) return;
+      var m2 = j.map ? treeToMap(j.map, name) : null, got = false;
+      var n2 = 0;
+      if (m2) { pendingMap = m2; n2 = Object.keys(m2.nodes).length; mapMode = 'ai'; got = true; }
+      if (j.infographic) { infoData = j.infographic; infoMode = 'ai'; got = true; }
+      else if (m2) { infoData = localInfo(j.map, text, name); infoMode = 'local'; }
+      if (!got) return;
+      destroyMap(); buildMap(); renderInfo();
+      paintModes(); renderMenu(); applyView();
+      toast(T('ok') + ': ' + T('mapDone') + ': ' + n2 + ' ' + T('nodesW') + ' · ' + T('infoDone') + ' (' + T('modeAi') + ')');
     });
   }
   function readFile(f) {
