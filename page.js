@@ -10,21 +10,22 @@
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'لم يكتمل التحويل هذه المرة',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', baseCol: 'اللون الأساسي', tone: 'الدرجة', lighter: 'فاتح', darker: 'غامق', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
-      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', mapFail: 'لم تُنشأ الخريطة هذه المرة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
+      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'the conversion did not complete this time',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', baseCol: 'Base colour', tone: 'Tone', lighter: 'Light', darker: 'Dark', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
-      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', mapFail: 'the map was not created this time', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
+      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', mapFail: 'the map was not created — try a longer text or retry', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
     fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'la conversion n\'a pas abouti cette fois',
       empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', baseCol: 'Couleur de base', tone: 'Teinte', lighter: 'Clair', darker: 'Foncé', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
-      mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', mapFail: "la carte n'a pas été créée cette fois", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
+      mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', mapFail: "la carte n'a pas été créée — essayez un texte plus long", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
   var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, palHue = 0, palL = 50, pendingMap = null, mapApp = null, infoData = null;
 
   function T(k) { return (L[lang] && L[lang][k]) || L.ar[k] || k; }
   function uid(p) { return (p || 'n') + Math.random().toString(36).slice(2, 9); }
+  function arDig(v) { if (lang !== 'ar') return String(v == null ? '' : v); return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }).replace(/%/g, '٪'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- AI call ---------- */
@@ -69,11 +70,11 @@
 
   /* ---------- infographic: clay renderer, palettes, illustration library ---------- */
   var PALETTES = [
-    { names: { ar: 'طيني', en: 'Earthy', fr: 'Terreux' }, bg1: '#f7ecd6', bg2: '#efe0c4', card: '#fffaf0', edge: '#e7d6b8', ink: '#4a2f1e', mut: '#8a6b52', body: '#5c4432', shadow: '#8e5a35', acc: ['#c4623a', '#c9871f', '#6b8f45', '#5b7fb0'] },
-    { names: { ar: 'عسلي', en: 'Honey', fr: 'Miel' }, bg1: '#f9f0d9', bg2: '#f1e2c2', card: '#fffdf3', edge: '#e8d3a6', ink: '#4a3720', mut: '#8b7350', body: '#5e4a2c', shadow: '#8b6a32', acc: ['#c9871f', '#b3701a', '#a8912a', '#8a6a2a'] },
-    { names: { ar: 'زيتوني', en: 'Olive', fr: 'Olive' }, bg1: '#f3f0d8', bg2: '#e7e3c4', card: '#fdfcf1', edge: '#d9d6b4', ink: '#3d4028', mut: '#767a58', body: '#4f5335', shadow: '#6d7042', acc: ['#6b8f45', '#7f9a3a', '#a08a2c', '#4f7d63'] },
-    { names: { ar: 'أزرق', en: 'Blue', fr: 'Bleu' }, bg1: '#eef1e9', bg2: '#e2e7de', card: '#fbfcf7', edge: '#d3dacb', ink: '#2b3a3a', mut: '#63736f', body: '#3c4a48', shadow: '#4c5f5c', acc: ['#5b7fb0', '#4a7f86', '#6f6aa0', '#8a6a4a'] },
-    { names: { ar: 'كحلي ذهبي', en: 'Navy gold', fr: 'Bleu nuit or' }, flat: true, bg1: '#1d2c47', bg2: '#18243b', card: '#243654', edge: '#354d72', ink: '#f4efe2', mut: '#b7c2d4', body: '#e3e0d4', shadow: '#0b1526', acc: ['#c9a227', '#d9b44a', '#93a9c6', '#b08d57'] }
+    { names: { ar: 'طيني', en: 'Earthy', fr: 'Terreux' }, band: '#243b57', bandInk: '#f9efd9', bg1: '#f7ecd6', bg2: '#efe0c4', card: '#fffaf0', edge: '#e7d6b8', ink: '#4a2f1e', mut: '#8a6b52', body: '#5c4432', shadow: '#8e5a35', acc: ['#c4623a', '#c9871f', '#6b8f45', '#5b7fb0'] },
+    { names: { ar: 'عسلي', en: 'Honey', fr: 'Miel' }, band: '#3d2f16', bandInk: '#fdf6e6', bg1: '#f9f0d9', bg2: '#f1e2c2', card: '#fffdf3', edge: '#e8d3a6', ink: '#4a3720', mut: '#8b7350', body: '#5e4a2c', shadow: '#8b6a32', acc: ['#c9871f', '#b3701a', '#a8912a', '#8a6a2a'] },
+    { names: { ar: 'زيتوني', en: 'Olive', fr: 'Olive' }, band: '#2c3a22', bandInk: '#f4f6e4', bg1: '#f3f0d8', bg2: '#e7e3c4', card: '#fdfcf1', edge: '#d9d6b4', ink: '#3d4028', mut: '#767a58', body: '#4f5335', shadow: '#6d7042', acc: ['#6b8f45', '#7f9a3a', '#a08a2c', '#4f7d63'] },
+    { names: { ar: 'أزرق', en: 'Blue', fr: 'Bleu' }, band: '#1e3350', bandInk: '#eef3f9', bg1: '#eef1e9', bg2: '#e2e7de', card: '#fbfcf7', edge: '#d3dacb', ink: '#2b3a3a', mut: '#63736f', body: '#3c4a48', shadow: '#4c5f5c', acc: ['#5b7fb0', '#4a7f86', '#6f6aa0', '#8a6a4a'] },
+    { names: { ar: 'كحلي ذهبي', en: 'Navy gold', fr: 'Bleu nuit or' }, flat: true, band: '#c9a227', bandInk: '#1d2c47', bg1: '#1d2c47', bg2: '#18243b', card: '#243654', edge: '#354d72', ink: '#f4efe2', mut: '#b7c2d4', body: '#e3e0d4', shadow: '#0b1526', acc: ['#c9a227', '#d9b44a', '#93a9c6', '#b08d57'] }
   ];
   var mc = document.createElement('canvas').getContext('2d');
   function wrap(t, maxW, font) {
@@ -170,6 +171,8 @@
     o.card = T2(P.card, 'card');
     o.edge = toneHex(shiftHex(P.edge, deg * 0.35), t, dir, 'edge');
     o.shadow = toneHex(shiftHex(P.shadow, deg), t, dir, 'shadow');
+    o.band = toneHex(P.band, t, dir, 'ink');
+    o.bandInk = toneHex(P.bandInk, t, dir, 'card');
     o.ink = fitText(T2(P.ink, 'ink'), o.card, o.bg1, 9);
     o.body = fitText(T2(P.body, 'body'), o.card, o.bg1, 6.6);
     o.mut = fitText(T2(P.mut, 'mut'), o.card, o.bg1, 4.6);
@@ -267,7 +270,7 @@
     function T(x, yy, s, size, weight, fill, anchor) {
       return '<text x="' + x + '" y="' + yy + '" font-family="' + esc(FONT) + '" font-size="' + size +
         '" font-weight="' + (weight || 400) + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') +
-        '" direction="' + dir + '">' + esc(s) + '</text>';
+        '" direction="' + dir + '">' + esc(arDig(s)) + '</text>';
     }
     function card(x, yy, w, h, r) {
       return '<g filter="url(#cl)"><rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" rx="' + r +
@@ -286,13 +289,13 @@
 
     var title = String(d.title || '').trim(), sub = String(d.subtitle || '').trim();
     var kick = String(d.kicker || '').trim();
-    var titleLines = title ? wrap(title, inner - 6, F(SZ.t, 700)).slice(0, 3) : [];
-    var subLines = sub ? wrap(sub, inner - 6, F(SZ.s)).slice(0, 3) : [];
+    var titleLines = title ? wrap(title, inner - (one ? 28 : 44), F(SZ.t, 700)).slice(0, 3) : [];
+    var subLines = sub ? wrap(sub, inner - 12, F(SZ.s)).slice(0, 3) : [];
 
     var y = pad;
-    var heroS = one ? 84 : 104;
+    var heroS = one ? 62 : 84;
     o.push(art(artFor(title + ' ' + sub, 0), Math.round((W - heroS) / 2), y, heroS, P.acc[0], true));
-    y += heroS + (one ? 14 : 20);
+    y += heroS + (one ? 10 : 16);
 
     if (kick) {
       var kLine = wrap(kick, inner - 40, F(SZ.k, 600))[0];
@@ -302,9 +305,18 @@
       o.push(T(rtl ? x0 - kDot * 2 - 10 : x0 + kDot * 2 + 10, y, kLine, SZ.k, 600, P.acc[0], 'start'));
       y += one ? 10 : 14;
     }
-    titleLines.forEach(function (l) { y += SZ.t * 1.2; o.push(T(x0, y - SZ.t * 0.28, l, SZ.t, 700, P.ink)); });
+
+    if (titleLines.length) {
+      var tpad = one ? 13 : 18, lh = SZ.t * 1.24;
+      var bandH = tpad * 2 + titleLines.length * lh;
+      o.push('<rect x="' + pad + '" y="' + y + '" width="' + inner + '" height="' + Math.round(bandH) + '" rx="' + (one ? 12 : 16) + '" fill="' + P.band + '"/>');
+      titleLines.forEach(function (l, i) {
+        o.push(T(rtl ? x0 - tpad : pad + tpad, y + tpad + lh * 0.78 + i * lh, l, SZ.t, 700, P.bandInk));
+      });
+      y += Math.round(bandH) + (one ? 8 : 12);
+    }
     subLines.forEach(function (l) { y += SZ.s * 1.35; o.push(T(x0, y - SZ.s * 0.28, l, SZ.s, 400, P.mut)); });
-    y += one ? 14 : 22;
+    y += one ? 10 : 16;
 
     var stats = (d.stats || []).filter(function (s) { return s && (s.v || s.value); }).slice(0, 4);
     if (stats.length) {
@@ -318,7 +330,7 @@
           var ll = wrap(String(s2.l || s2.label || ''), lw, F(SZ.sl, 600)).slice(0, 3);
           var h = (one ? 14 : 20) + nf + 4 + ll.length * SZ.sl * 1.4 + (one ? 12 : 16);
           if (h > hmax) hmax = h;
-          return { acc: P.acc[(r2 * per + j) % P.acc.length], v: String(s2.v || s2.value || ''), ll: ll, h: h };
+          return { acc: P.acc[(r2 * per + j) % P.acc.length], v: String(s2.v || s2.value || ''), ll: ll };
         });
         blocks.forEach(function (b2, j) {
           var cx = rtl ? (x0 - cw * (j + 1) - gap * j) : (pad + cw * j + gap * j);
@@ -334,69 +346,63 @@
       y += one ? 4 : 8;
     }
 
-    var secs = (d.sections || []).filter(function (s) { return s && (s.h || s.heading) && (s.pts || s.points || []).length; }).slice(0, 8);
-    var gapY = one ? 10 : 16;
-
-    function secCard(x, yy, w, s3, idx) {
-      var head = String(s3.h || s3.heading || ''), pts = (s3.pts || s3.points || []).slice(0, 6).map(String);
-      var acc = P.acc[(idx + 1) % P.acc.length];
-      var ic = one ? 54 : 52, icg = one ? 12 : 12;
-      var headW = w - (one ? 40 : 56) - ic - icg;
-      var hl = wrap(head, headW, F(SZ.h, 700)).slice(0, 2);
-      var rows = pts.map(function (p) { return wrap(p, w - (one ? 74 : 104), F(SZ.b)).slice(0, 4); });
-      var artEnd = (one ? 14 : 16) + ic + (one ? 6 : 8);
-      var h = Math.max((one ? 26 : 34) + hl.length * SZ.h * 1.34 + (one ? 4 : 8), artEnd);
-      rows.forEach(function (r) { h += r.length * SZ.b * 1.5 + (one ? 8 : 12); });
-      h += one ? 6 : 10;
-      var g = [card(x, yy, w, h, SZ.r)];
-      var bx = rtl ? x + w - (one ? 10 : 14) : x + (one ? 2 : 6);
-      g.push('<rect x="' + bx + '" y="' + (yy + 12) + '" width="' + (one ? 8 : 10) + '" height="' + (h - 24) + '" rx="5" fill="' + acc + '"/>');
-      var tx = rtl ? x + w - (one ? 26 : 34) : x + (one ? 26 : 34);
-      var icy = yy + (one ? 14 : 16);
-      var icx = rtl ? x + (one ? 12 : 14) : x + w - ic - (one ? 12 : 14);
-      g.push(art(secKinds[idx] || artFor(head, idx), icx, icy, ic, acc, false));
-      var cy = yy + (one ? 26 : 34);
-      hl.forEach(function (l) { g.push(T(tx, cy, l, SZ.h, 700, P.ink)); cy += SZ.h * 1.34; });
-      cy += one ? 4 : 8;
-      cy = Math.max(cy, icy + ic + (one ? 6 : 8));
-      rows.forEach(function (r) {
-        var dx = rtl ? tx - (one ? 8 : 10) : tx + (one ? 8 : 10);
-        g.push('<g filter="url(#cl)"><circle cx="' + dx + '" cy="' + (cy - (one ? 4 : 6)) + '" r="' + (one ? 5.5 : 7) + '" fill="' + acc + '"/></g>');
-        var bxp = rtl ? tx - (one ? 22 : 30) : tx + (one ? 22 : 30);
-        r.forEach(function (l) { cy += SZ.b * 1.5; g.push(T(bxp, cy - SZ.b * 0.35, l, SZ.b, 400, P.body)); });
-        cy += one ? 8 : 12;
-      });
-      return { svg: g.join(''), h: h };
-    }
-
+    var secs = (d.sections || []).filter(function (s2) { return s2 && (s2.h || s2.heading) && (s2.pts || s2.points || []).length; }).slice(0, 6);
     var secKinds = [], seenK = {};
     secs.forEach(function (s3, i) {
       var k = artFor(String(s3.h || s3.heading || '') + ' ' + (s3.pts || s3.points || []).join(' '), i);
-      if (seenK[k]) {
-        for (var t3 = 1; t3 <= ART.length; t3++) {
-          var cand = ART[(i + t3) % ART.length];
-          if (!seenK[cand]) { k = cand; break; }
-        }
-      }
+      if (seenK[k]) { for (var t3 = 1; t3 <= ART.length; t3++) { var cand = ART[(i + t3) % ART.length]; if (!seenK[cand]) { k = cand; break; } } }
       seenK[k] = 1; secKinds.push(k);
     });
-    if (secs.length) {
-      if (one) {
-        secs.forEach(function (s3, i) {
-          var c = secCard(pad, y, inner, s3, i);
-          o.push(c.svg); y += c.h + gapY;
-        });
-      } else {
-        var cgap = 18, cw2 = (inner - cgap) / 2, top = y, colY = [top, top];
-        secs.forEach(function (s3, i) {
-          var col = colY[0] <= colY[1] ? 0 : 1;
-          var cx2 = rtl ? (W - pad - cw2 * (col + 1) - cgap * col) : (pad + cw2 * col + cgap * col);
-          var c = secCard(cx2, colY[col], cw2, s3, i);
-          o.push(c.svg); colY[col] += c.h + gapY;
-        });
-        y = Math.max(colY[0], colY[1]);
-      }
+
+    function shortLabel(t) {
+      var q = String(t || '').split(/[،,:؛.!؟]/)[0].replace(/\s+/g, ' ').trim();
+      var w = q.split(' ').filter(Boolean);
+      if (w.length > 4) w = w.slice(0, 4);
+      while (w.length > 1 && w.join(' ').length > 24) w.pop();
+      return w.join(' ');
     }
+    function dateOf(t) {
+      var m = String(t || '').match(/([0-9٠-٩]{4})\s*(?:[-–—]|إلى)\s*([0-9٠-٩]{4})|([0-9٠-٩]{4})/);
+      return m ? m[0] : '';
+    }
+
+    secs.forEach(function (s3, idx) {
+      var head = String(s3.h || s3.heading || ''), pts = (s3.pts || s3.points || []).slice(0, 5).map(String);
+      var hl = wrap(head, inner - 30, F(SZ.h, 700)).slice(0, 2);
+      var bh = (one ? 34 : 44) + (hl.length - 1) * SZ.h * 1.12;
+      o.push('<rect x="' + pad + '" y="' + Math.round(y) + '" width="' + inner + '" height="' + Math.round(bh) + '" rx="' + (one ? 10 : 12) + '" fill="' + P.band + '"/>');
+      hl.forEach(function (l, i) {
+        o.push(T(rtl ? x0 - (one ? 13 : 18) : pad + (one ? 13 : 18), y + bh / 2 + SZ.h * 0.34 + (i - (hl.length - 1) / 2) * SZ.h * 1.12, l, SZ.h, 700, P.bandInk));
+      });
+      y += bh + (one ? 6 : 8);
+
+      var dt = dateOf(pts.join(' ') + ' ' + head);
+      if (dt) { y += SZ.sl * 1.35; o.push(T(x0, y - SZ.sl * 0.3, dt, SZ.sl, 700, P.mut)); y += one ? 2 : 4; }
+
+      var lead = pts[0] || '';
+      if (lead) {
+        var ll2 = wrap(lead, inner - 10, F(SZ.b)).slice(0, 4);
+        ll2.forEach(function (l) { y += SZ.b * 1.52; o.push(T(x0, y - SZ.b * 0.36, l, SZ.b, 400, P.body)); });
+        y += one ? 8 : 12;
+      }
+
+      var chips = [];
+      pts.slice(1).forEach(function (q) { var sl = shortLabel(q); if (sl && chips.length < 3) chips.push(sl); });
+      if (chips.length) {
+        var cg = one ? 8 : 14, cwid = (inner - cg * (chips.length - 1)) / chips.length;
+        var isz = one ? 32 : 42, maxl = 0;
+        chips.forEach(function (lbl, i) {
+          var cl = wrap(lbl, cwid - 10, F(SZ.f + 1, 600)).slice(0, 2);
+          if (cl.length > maxl) maxl = cl.length;
+          var cx = rtl ? (x0 - cwid * (i + 1) - cg * i) : (pad + cwid * i + cg * i);
+          o.push(art(artFor(lbl, idx + i + 1), rtl ? cx + cwid - isz - 4 : cx + 4, y, isz, P.acc[(idx + i + 2) % P.acc.length], false));
+          var ly = y + isz + (one ? 12 : 16);
+          cl.forEach(function (l) { ly += (SZ.f + 1) * 1.3; o.push(T(rtl ? cx + cwid - 4 : cx + 4, ly - 2, l, SZ.f + 1, 600, P.mut)); });
+        });
+        y += isz + (one ? 12 : 16) + maxl * (SZ.f + 1) * 1.3 + (one ? 6 : 10);
+      }
+      y += one ? 10 : 14;
+    });
 
     y += one ? 6 : 12;
     o.push('<line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="' + P.edge + '" stroke-width="1"/>');
@@ -486,37 +492,80 @@
   }
 
   /* ---------- local infographic fallback (always produces an output) ---------- */
-  function localInfoFromTree(t, name) {
-    var kids = (t && t.children) || [];
-    var secs = [];
-    for (var i = 0; i < kids.length && secs.length < 6; i++) {
-      var c = kids[i], pts = [];
-      (c.children || []).forEach(function (g) { if (g && g.t && pts.length < 4) pts.push(String(g.t).slice(0, 110)); });
-      if (!pts.length && c.t) pts = [String(c.t).slice(0, 110)];
-      if (c.t) secs.push({ h: String(c.t).slice(0, 30), pts: pts });
+  function sentSplit(t) {
+    return String(t || '').split(/(?:[.!؟\u061F]+|\n+)\s*/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x.length > 3; });
+  }
+  function analyzeText(text, name) {
+    var raw = String(text || '').replace(/\r/g, '');
+    var lines = raw.split('\n').map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(function (x) { return x.length > 1; });
+    var title = String(name || lines[0] || '').trim().slice(0, 70);
+    var bodyLines = name ? lines : lines.slice(1);
+    if (!bodyLines.length) bodyLines = lines.slice(0);
+    var sents = sentSplit(bodyLines.join('\n'));
+    var secs = [], cur = null;
+    for (var i = 0; i < sents.length; i++) {
+      var sn = sents[i], m = sn.match(/^(.{3,48}?)\s*[:：]\s*(.{8,})$/);
+      if (m) {
+        cur = { h: m[1].replace(/[.،]$/, '').trim(), pts: [m[2].trim()] };
+        secs.push(cur);
+      } else {
+        if (!cur) { cur = { h: '', pts: [] }; secs.push(cur); }
+        cur.pts.push(sn);
+      }
     }
-    return {
-      title: String((t && t.title) || name || T('secInfo')).slice(0, 60),
-      subtitle: kids.length ? String(T('sumAxes')).replace('{n}', kids.length) : '',
-      stats: [], sections: secs, footer: ''
-    };
+    secs = secs.filter(function (x) { return x.pts.length; }).slice(0, 6);
+    secs.forEach(function (x, i) {
+      if (!x.h) x.h = T('axisLbl') + ' ' + arDig(i + 1);
+      x.pts = x.pts.slice(0, 5).map(function (q) { return String(q).slice(0, 150); });
+    });
+    var stats = [], seen = {};
+    var re = /([0-9٠-٩][0-9٠-٩.,٫]*\s*(?:٪|%|جنيه|دولار|مليار|مليون|ألف)?)/;
+    for (var j = 0; j < sents.length && stats.length < 3; j++) {
+      var mm = sents[j].match(re);
+      if (!mm) continue;
+      var v = mm[1].replace(/\s+/g, '');
+      if (seen[v]) continue;
+      seen[v] = 1;
+      var pre = sents[j].split(mm[1])[0].replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      while (pre.length > 1 && pre.join(' ').length > 26) pre.shift();
+      var post = sents[j].split(mm[1])[1] || '';
+      stats.push({ v: v, l: pre.length ? pre.join(' ') : post.replace(/\s+/g, ' ').trim().slice(0, 26) });
+    }
+    return { title: title, secs: secs, stats: stats, sents: sents };
   }
   function localInfoFromText(text, name) {
-    var parts = String(text || '').split(/[\n،؛.!؟]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 4; });
-    if (!parts.length) parts = ['لا يوجد نص كافٍ'];
-    var n = Math.min(4, Math.max(1, Math.ceil(parts.length / 3)));
-    var per = Math.ceil(parts.length / n), secs = [];
-    for (var i = 0; i < n; i++) {
-      var chunk = parts.slice(i * per, (i + 1) * per);
-      if (!chunk.length) continue;
-      secs.push({ h: T('axisLbl') + ' ' + (i + 1), pts: chunk.slice(0, 4).map(function (x) { return x.slice(0, 110); }) });
-    }
-    return { title: String(name || T('secInfo')).slice(0, 60), subtitle: '', stats: [], sections: secs, footer: '' };
+    var A = analyzeText(text, name);
+    var secs = A.secs.length ? A.secs : [{ h: T('axisLbl') + ' 1', pts: A.sents.slice(0, 3) }];
+    return {
+      title: A.title || T('secInfo'),
+      subtitle: secs.length ? String(T('sumAxes')).replace('{n}', arDig(secs.length)) : '',
+      stats: A.stats, sections: secs, footer: ''
+    };
+  }
+  function localTree(text, name) {
+    var A = analyzeText(text, name);
+    if (!A.title || !A.secs.length) return null;
+    return { title: A.title, children: A.secs.map(function (x) { return { t: x.h, children: x.pts.map(function (q) { return { t: q }; }) }; }) };
   }
   function localInfo(tree, text, name) {
-    var built = localInfoFromTree(tree, name);
-    if (!built.sections.length) built = localInfoFromText(text, name);
-    return built;
+    var kids = (tree && (tree.children || tree.nodes)) || [];
+    if (kids.length) {
+      var secs = [];
+      for (var i = 0; i < kids.length && secs.length < 6; i++) {
+        var c = kids[i], pts = [];
+        (c.children || []).forEach(function (g) { if (g && g.t && pts.length < 4) pts.push(String(g.t).slice(0, 150)); });
+        if (!pts.length && c.t) pts = [String(c.t).slice(0, 150)];
+        if (c.t) secs.push({ h: String(c.t).slice(0, 40), pts: pts });
+      }
+      if (secs.length) {
+        return {
+          title: String((tree && tree.title) || name || T('secInfo')).slice(0, 70),
+          subtitle: String(T('sumAxes')).replace('{n}', arDig(secs.length)),
+          stats: [], sections: secs, footer: ''
+        };
+      }
+    }
+    return localInfoFromText(text, name);
   }
 
   /* ================= shell: tabs + menu (page standard) + preferences ================= */
@@ -889,22 +938,25 @@
     if (!text || !text.trim()) return toast(T('need'));
     showBusy(T('busyShort'));
     aiCall('both', text, name, function (err, j) {
-      var okMap = false, okInfo = false, nodes = 0, usedLocal = false;
+      var okMap = false, okInfo = false, nodes = 0, usedLocal = false, usedLocalMap = false;
       if (!err && j) {
         if (j.map) { var m = treeToMap(j.map, name); if (m) { pendingMap = m; nodes = Object.keys(m.nodes).length; okMap = true; } }
         if (j.infographic) { infoData = j.infographic; okInfo = true; }
         else { infoData = localInfo(j.map || null, text, name); okInfo = true; usedLocal = true; }
       } else {
         infoData = localInfo(null, text, name); okInfo = true; usedLocal = true;
+        var lt = localTree(text, name), lm = lt ? treeToMap(lt, name) : null;
+        if (lm) { pendingMap = lm; nodes = Object.keys(lm.nodes).length; okMap = true; usedLocalMap = true; }
       }
-      if (okMap) { destroyMap(); buildMap(); }
+      if (okMap) { destroyMap(); buildMap(); } else { destroyMap(); }
       renderInfo();
       finishBusy();
       if (shell.filter === 'convert') shell.filter = shell.tab === 'map' ? 'map' : 'info';
       renderMenu(); applyView();
+      if (!okMap) { var me = el('mapEmpty'); if (me) { me.textContent = T('mapFail'); me.hidden = false; } }
       if (okMap || okInfo) {
         var parts = [];
-        if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + T('nodesW'));
+        if (okMap) parts.push(T('mapDone') + ': ' + nodes + ' ' + T('nodesW') + (usedLocalMap ? ' (' + T('localNote') + ')' : ''));
         if (okInfo) parts.push(T('infoDone') + (usedLocal ? ' (' + T('localNote') + ')' : ''));
         toast(T('ok') + (parts.length ? ': ' + parts.join(' · ') : ''));
         var pb = el('pasteBox'); if (pb && window.innerWidth < 700) pb.rows = 2;
