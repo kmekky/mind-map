@@ -846,7 +846,7 @@
     set('ttl', T('ttl')); set('menuLbl', T('menu'));
     set('tabMap', T('tab_map')); set('tabInfo', T('tab_info'));
     set('hConvert', T('secConvert')); set('hExport', T('secExport')); paintModes();
-    set('btnFile', T('file')); set('btnGo', T('go')); set('hint', T('hint'));
+    set('btnGo', T('go')); set('hint', T('hint'));
     set('btnClear', T('clearAll')); set('sig', T('credit')); set('noRes', T('noRes'));
     var me = el('mapEmpty'); if (me) me.textContent = T('noMap');
     var q = el('q'); if (q) { q.placeholder = T('searchPh'); q.setAttribute('aria-label', T('searchPh')); }
@@ -1131,17 +1131,23 @@
       b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
     });
     var q = el('q');
+    var sBtn = el('btnSearch'), sRow = el('srow');
+    function setSearch(open) {
+      if (!sRow || !sBtn) return;
+      sRow.hidden = !open;
+      sBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(function () { q.focus(); }, 30);
+    }
+    if (sBtn && sRow) sBtn.addEventListener('click', function () { setSearch(sRow.hidden); });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.blur(); setSearch(false); } });
     q.addEventListener('input', function () {
       shell.q = q.value.trim(); el('qClear').hidden = !shell.q; applyView();
     });
     el('qClear').addEventListener('click', function () { q.value = ''; shell.q = ''; el('qClear').hidden = true; applyView(); q.focus(); });
-    el('btnFile').addEventListener('click', function () {
-      var i = document.createElement('input'); i.type = 'file';
-      i.accept = '.txt,.md,.markdown,.docx,.pdf,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      i.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
-      document.body.appendChild(i);
-      i.addEventListener('change', function () { var f = i.files && i.files[0]; if (f) readFile(f); i.remove(); });
-      i.click();
+    var fi = el('mmFile');
+    if (fi) fi.addEventListener('change', function () {
+      var f = fi.files && fi.files[0];
+      if (f) readFile(f);
     });
     el('btnGo').addEventListener('click', function () {
       var t = el('pasteBox').value;
