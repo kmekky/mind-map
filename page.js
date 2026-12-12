@@ -10,15 +10,15 @@
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'لم يكتمل التحويل هذه المرة',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', baseCol: 'اللون الأساسي', tone: 'الدرجة', lighter: 'فاتح', darker: 'غامق', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
-      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
+      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', modeAi: 'AI', modeLocal: 'نسخة محلية', modeNone: 'غير متاح', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'the conversion did not complete this time',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', baseCol: 'Base colour', tone: 'Tone', lighter: 'Light', darker: 'Dark', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
-      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', mapFail: 'the map was not created — try a longer text or retry', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
+      mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', modeAi: 'AI', modeLocal: 'local copy', modeNone: 'not available', mapFail: 'the map was not created — try a longer text or retry', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
     fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'la conversion n\'a pas abouti cette fois',
       empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', baseCol: 'Couleur de base', tone: 'Teinte', lighter: 'Clair', darker: 'Foncé', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
-      mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', mapFail: "la carte n'a pas été créée — essayez un texte plus long", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
+      mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', modeAi: 'IA', modeLocal: 'version locale', modeNone: 'non disponible', mapFail: "la carte n'a pas été créée — essayez un texte plus long", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
   var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, palHue = 0, palL = 50, pendingMap = null, mapApp = null, infoData = null;
@@ -525,6 +525,7 @@
       if (!mm) continue;
       var v = mm[1].replace(/\s+/g, '');
       if (seen[v]) continue;
+      if (!/[٪%]|جنيه|دولار|مليار|مليون|ألف/.test(v)) continue;
       seen[v] = 1;
       var pre = sents[j].split(mm[1])[0].replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
       while (pre.length > 1 && pre.join(' ').length > 26) pre.shift();
@@ -607,7 +608,13 @@
   var SECLAB = { convert: 'secConvert', map: 'secMap', info: 'secInfo', export: 'secExport' };
   var SK = 'mindmap-shell.v1';
   var shell = { tab: 'map', filter: null, lang: 'ar', modePref: 'day', style: 'clay', open: null, q: '' };
-  var lastState = null, toastTimer = 0, rt = 0;
+  var lastState = null, toastTimer = 0, rt = 0, mapMode = 'none', infoMode = 'none';
+  function paintModes() {
+    var a = el('hMap'), b = el('hInfo');
+    function tag(m) { return ' · ' + (m === 'ai' ? T('modeAi') : m === 'local' ? T('modeLocal') : T('modeNone')); }
+    if (a) a.textContent = T('secMap') + tag(mapMode);
+    if (b) b.textContent = T('secInfo') + tag(infoMode);
+  }
 
   function loadShell() {
     var raw = null; try { raw = localStorage.getItem(SK); } catch (e) { raw = null; }
@@ -686,7 +693,7 @@
   }
   function destroyMap() { var host = document.getElementById('app'); if (host) host.innerHTML = ''; mapApp = null; }
   function rebuildMap() {
-    if (!mapApp) { buildMap(); return; }
+    if (!mapApp) return;
     try { lastState = JSON.parse(JSON.stringify(mapApp.state())); } catch (e) { /* keep */ }
     destroyMap(); buildMap();
   }
@@ -749,7 +756,7 @@
     var set = function (id, v) { var e = el(id); if (e) e.textContent = v; };
     set('ttl', T('ttl')); set('menuLbl', T('menu'));
     set('tabMap', T('tab_map')); set('tabInfo', T('tab_info'));
-    set('hConvert', T('secConvert')); set('hMap', T('secMap')); set('hInfo', T('secInfo')); set('hExport', T('secExport'));
+    set('hConvert', T('secConvert')); set('hExport', T('secExport')); paintModes();
     set('btnFile', T('file')); set('btnGo', T('go')); set('hint', T('hint'));
     set('btnClear', T('clearAll')); set('sig', T('credit')); set('noRes', T('noRes'));
     var me = el('mapEmpty'); if (me) me.textContent = T('noMap');
@@ -929,7 +936,7 @@
     busyHide = setTimeout(function () { if (el('busy')) el('busy').hidden = true; }, 750);
   }
   function clearAll() {
-    destroyMap(); infoData = null; pendingMap = null; lastState = null;
+    destroyMap(); infoData = null; pendingMap = null; lastState = null; mapMode = 'none'; infoMode = 'none'; paintModes();
     var out = el('infoOut'); if (out) out.innerHTML = '';
     var pb = el('pasteBox'); if (pb) { pb.value = ''; pb.rows = 4; }
     toast(''); renderInfo(); applyView();
@@ -940,19 +947,19 @@
     aiCall('both', text, name, function (err, j) {
       var okMap = false, okInfo = false, nodes = 0, usedLocal = false, usedLocalMap = false;
       if (!err && j) {
-        if (j.map) { var m = treeToMap(j.map, name); if (m) { pendingMap = m; nodes = Object.keys(m.nodes).length; okMap = true; } }
-        if (j.infographic) { infoData = j.infographic; okInfo = true; }
-        else { infoData = localInfo(j.map || null, text, name); okInfo = true; usedLocal = true; }
+        if (j.map) { var m = treeToMap(j.map, name); if (m) { pendingMap = m; nodes = Object.keys(m.nodes).length; okMap = true; mapMode = 'ai'; } }
+        if (j.infographic) { infoData = j.infographic; okInfo = true; infoMode = 'ai'; }
+        else { infoData = localInfo(j.map || null, text, name); okInfo = true; usedLocal = true; infoMode = 'local'; }
       } else {
-        infoData = localInfo(null, text, name); okInfo = true; usedLocal = true;
+        infoData = localInfo(null, text, name); okInfo = true; usedLocal = true; infoMode = 'local'; mapMode = 'none';
         var lt = localTree(text, name), lm = lt ? treeToMap(lt, name) : null;
-        if (lm) { pendingMap = lm; nodes = Object.keys(lm.nodes).length; okMap = true; usedLocalMap = true; }
+        if (lm) { pendingMap = lm; nodes = Object.keys(lm.nodes).length; okMap = true; usedLocalMap = true; mapMode = 'local'; }
       }
       if (okMap) { destroyMap(); buildMap(); } else { destroyMap(); }
       renderInfo();
       finishBusy();
       if (shell.filter === 'convert') shell.filter = shell.tab === 'map' ? 'map' : 'info';
-      renderMenu(); applyView();
+      paintModes(); renderMenu(); applyView();
       if (!okMap) { var me = el('mapEmpty'); if (me) { me.textContent = T('mapFail'); me.hidden = false; } }
       if (okMap || okInfo) {
         var parts = [];
@@ -1073,7 +1080,9 @@
     document.body.setAttribute('data-mode', resolvedMode());
     syncTexts(); renderTabs(); renderMenu(); openMenu(null);
     bindShell();
-    buildMap();
+    mapMode = 'none'; infoMode = 'none';
+    destroyMap();
+    paintModes();
     renderInfo();
     applyView();
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js')['catch'](function () { /* offline only */ }); }
