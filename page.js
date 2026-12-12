@@ -389,18 +389,23 @@
 
       var chips = [];
       pts.slice(1).forEach(function (q) { var sl = shortLabel(q); if (sl && chips.length < 3) chips.push(sl); });
-      if (chips.length) {
-        var cg = one ? 8 : 14, cwid = (inner - cg * (chips.length - 1)) / chips.length;
-        var isz = one ? 32 : 42, maxl = 0;
+      if (chips.length >= 2) {
+        var cg = one ? 9 : 14, cn = chips.length, cwid = (inner - cg * (cn - 1)) / cn;
+        var isz = Math.min(one ? 86 : 96, cwid - 22);
+        var labs = chips.map(function (lbl) { return wrap(lbl, cwid - 16, F(SZ.f + 1, 700)).slice(0, 2); });
+        var maxl = 0; labs.forEach(function (l) { if (l.length > maxl) maxl = l.length; });
+        var cellH = isz + (one ? 26 : 32) + maxl * (SZ.f + 1) * 1.35;
         chips.forEach(function (lbl, i) {
-          var cl = wrap(lbl, cwid - 10, F(SZ.f + 1, 600)).slice(0, 2);
-          if (cl.length > maxl) maxl = cl.length;
           var cx = rtl ? (x0 - cwid * (i + 1) - cg * i) : (pad + cwid * i + cg * i);
-          o.push(art(artFor(lbl, idx + i + 1), rtl ? cx + cwid - isz - 4 : cx + 4, y, isz, P.acc[(idx + i + 2) % P.acc.length], false));
-          var ly = y + isz + (one ? 12 : 16);
-          cl.forEach(function (l) { ly += (SZ.f + 1) * 1.3; o.push(T(rtl ? cx + cwid - 4 : cx + 4, ly - 2, l, SZ.f + 1, 600, P.mut)); });
+          o.push(card(cx, y, cwid, cellH, one ? 14 : 18));
+          o.push(art(artFor(lbl, idx + i + 1), cx + (cwid - isz) / 2, y + (one ? 10 : 13), isz, P.acc[(idx + i + 2) % P.acc.length], false));
+          var ly = y + (one ? 10 : 13) + isz + (SZ.f + 1) * 1.05;
+          labs[i].forEach(function (l) {
+            o.push(T(cx + cwid / 2, ly, l, SZ.f + 1, 700, P.ink, 'middle'));
+            ly += (SZ.f + 1) * 1.35;
+          });
         });
-        y += isz + (one ? 12 : 16) + maxl * (SZ.f + 1) * 1.3 + (one ? 6 : 10);
+        y += cellH + (one ? 8 : 12);
       }
       y += one ? 10 : 14;
     });
@@ -514,9 +519,18 @@
         cur.pts.push(sn);
       }
     }
-    secs = secs.filter(function (x) { return x.pts.length; }).slice(0, 6);
-    secs.forEach(function (x, i) {
-      if (!x.h) x.h = T('axisLbl') + ' ' + arDig(i + 1);
+    secs = secs.filter(function (x) { return x.pts.length; });
+    var named = secs.filter(function (x) { return !!x.h; });
+    if (named.length) {
+      var orphan = [];
+      secs.forEach(function (x) { if (!x.h) orphan = orphan.concat(x.pts); });
+      secs = named;
+      if (orphan.length) secs[0].pts = secs[0].pts.concat(orphan);
+    } else {
+      secs = [{ h: title || T('secInfo'), pts: [].concat.apply([], secs.map(function (x) { return x.pts; })) }];
+    }
+    secs = secs.slice(0, 6);
+    secs.forEach(function (x) {
       x.pts = x.pts.slice(0, 5).map(function (q) { return String(q).slice(0, 150); });
     });
     var stats = [], seen = {};
