@@ -35,9 +35,11 @@ main{padding:10px 12px 0;display:block}
 .sec h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
 #pasteBox{width:100%;font:inherit;font-size:15px;line-height:1.7;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical;min-height:96px}
 .pick{display:flex;gap:8px;margin:0 0 8px}
-.pick .pk{flex:1 1 0;min-width:0;min-height:42px}
+.pick .pk{flex:1 1 0;min-width:0;min-height:42px;padding:7px 8px;font-size:14px}
 .pick .pk[aria-pressed="true"]{background:var(--selbg);color:var(--selink);border-color:var(--selbg)}
-#pasteWrap,#fileWrap{margin:0}
+#sec-convert>h2{display:none}
+#pasteWrap{margin:0}
+#pasteBox{min-height:calc(4 * 1.7em + 20px);max-height:calc(8 * 1.7em + 20px);overflow-y:auto;resize:none}
 .row2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .row2>*{flex:1 1 auto;min-width:0}
 .hint{font-size:12.5px;color:var(--mut);margin:6px 2px 0}
@@ -108,13 +110,11 @@ body[data-mode="night"] mark{background:#8a6a22;color:#fff8ea}
       <div class="pick" role="group" aria-label="طريقة الإدخال">
         <button type="button" class="pk" id="pickPaste" aria-pressed="false" aria-controls="pasteWrap">لصق نص</button>
         <button type="button" class="pk" id="pickDoc" aria-pressed="false" aria-controls="fileWrap">مستند</button>
+        <button type="button" class="pk pri" id="btnGo" hidden>حوّل</button>
+        <button type="button" class="pk" id="btnFile" hidden>اختر ملفًا</button>
       </div>
       <div id="pasteWrap" hidden>
         <textarea id="pasteBox" rows="4" dir="auto" spellcheck="false" placeholder="الصق النص هنا…"></textarea>
-        <div class="row2"><button type="button" id="btnGo" class="pri">حوّل</button></div>
-      </div>
-      <div id="fileWrap" hidden>
-        <div class="row2"><button type="button" id="btnFile">مستند</button></div>
       </div>
       <p class="hint" id="hint" hidden></p>
     </section>
@@ -982,16 +982,27 @@ window.MM_CSS = ":host{display:block}\n*{box-sizing:border-box}\n.mm{--bg:#f4f5f
 <script src="icons-1.js?v=19"></script><script src="icons-2.js?v=19"></script><script src="page.js?v=19"></script><script>
 (function () {
   var P = document.getElementById('pickPaste'), D = document.getElementById('pickDoc'),
-      WP = document.getElementById('pasteWrap'), WF = document.getElementById('fileWrap'),
+      WP = document.getElementById('pasteWrap'), TA = document.getElementById('pasteBox'),
+      GO = document.getElementById('btnGo'), FB = document.getElementById('btnFile'),
       H = document.getElementById('hint');
+  function lineH() { return parseFloat(getComputedStyle(TA).fontSize) * 1.7; }
+  function grow() {
+    var max = Math.round(lineH() * 8 + 20);
+    TA.style.height = 'auto';
+    var h = TA.scrollHeight;
+    TA.style.height = Math.min(h, max) + 'px';
+    TA.style.overflowY = h > max ? 'auto' : 'hidden';
+  }
   function pick(k) {
     var isP = k === 'paste';
     P.setAttribute('aria-pressed', isP ? 'true' : 'false');
     D.setAttribute('aria-pressed', isP ? 'false' : 'true');
-    WP.hidden = !isP; WF.hidden = isP;
+    WP.hidden = !isP; GO.hidden = !isP; FB.hidden = isP;
     if (H) H.hidden = false;
-    if (isP) { var t = document.getElementById('pasteBox'); if (t) setTimeout(function () { t.focus(); }, 40); }
+    if (isP) { grow(); setTimeout(function () { TA.focus(); }, 40); }
   }
+  TA.addEventListener('input', grow);
+  TA.addEventListener('change', grow);
   P.addEventListener('click', function () { pick('paste'); });
   D.addEventListener('click', function () { pick('doc'); });
 })();
