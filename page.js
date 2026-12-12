@@ -351,33 +351,6 @@
     subLines.forEach(function (l) { y += SZ.s * 1.35; o.push(T(x0, y - SZ.s * 0.28, l, SZ.s, 400, P.mut)); });
     y += one ? 10 : 16;
 
-    var stats = (d.stats || []).filter(function (s) { return s && (s.v || s.value); }).slice(0, 4);
-    if (stats.length) {
-      var per = one ? Math.min(2, stats.length) : Math.min(4, stats.length);
-      var gap = one ? 10 : 16, nf = one ? 24 : 34;
-      for (var r2 = 0; r2 < Math.ceil(stats.length / per); r2++) {
-        var row = stats.slice(r2 * per, r2 * per + per);
-        var cw = (inner - gap * (row.length - 1)) / row.length;
-        var lw = cw - (one ? 26 : 36), hmax = 0;
-        var blocks = row.map(function (s2, j) {
-          var ll = wrap(String(s2.l || s2.label || ''), lw, F(SZ.sl, 600)).slice(0, 3);
-          var h = (one ? 14 : 20) + nf + 4 + ll.length * SZ.sl * 1.4 + (one ? 12 : 16);
-          if (h > hmax) hmax = h;
-          return { acc: P.acc[(r2 * per + j) % P.acc.length], v: String(s2.v || s2.value || ''), ll: ll };
-        });
-        blocks.forEach(function (b2, j) {
-          var cx = rtl ? (x0 - cw * (j + 1) - gap * j) : (pad + cw * j + gap * j);
-          o.push(card(cx, y, cw, hmax, SZ.r));
-          var px = rtl ? cx + cw - (one ? 14 : 18) : cx + (one ? 14 : 18);
-          var ty = y + (one ? 14 : 20) + nf * 0.92;
-          o.push(T(px, ty, b2.v, nf, 700, b2.acc));
-          var ly = ty + (one ? 6 : 8);
-          b2.ll.forEach(function (l) { ly += SZ.sl * 1.4; o.push(T(px, ly - SZ.sl * 0.35, l, SZ.sl, 600, P.body)); });
-        });
-        y += hmax + (one ? 10 : 16);
-      }
-      y += one ? 4 : 8;
-    }
 
     var secs = (d.sections || []).filter(function (s2) { return s2 && (s2.h || s2.heading) && (s2.pts || s2.points || []).length; }).slice(0, 6);
     var secKinds = [], seenK = {};
@@ -389,6 +362,40 @@
 
     var LBL_VERB = { 'افتح': 'فتح', 'أفتح': 'فتح', 'اغلق': 'إغلاق', 'أغلق': 'إغلاق', 'ابدأ': 'بدء', 'إبدأ': 'بدء', 'حدد': 'تحديد', 'اختر': 'اختيار', 'راجع': 'مراجعة', 'قيّم': 'تقييم', 'قيم': 'تقييم', 'ادرس': 'دراسة', 'احسب': 'حساب', 'استثمر': 'استثمار', 'تابع': 'متابعة', 'وزّع': 'توزيع', 'وزع': 'توزيع', 'اشتر': 'شراء', 'راقب': 'مراقبة', 'خطط': 'تخطيط', 'استخدم': 'استخدام', 'جهّز': 'تجهيز', 'جهز': 'تجهيز', 'قارن': 'مقارنة', 'قسّم': 'تقسيم', 'قسم': 'تقسيم', 'سجّل': 'تسجيل', 'سجل': 'تسجيل', 'اضبط': 'ضبط', 'حلّل': 'تحليل', 'حلل': 'تحليل', 'طبّق': 'تطبيق', 'طبق': 'تطبيق', 'أنشئ': 'إنشاء', 'انشئ': 'إنشاء', 'افهم': 'فهم', 'اطلع': 'اطلاع', 'تواصل': 'تواصل', 'اشترك': 'اشتراك' };
     var LBL_STOP = { 'بين': 1, 'على': 1, 'في': 1, 'من': 1, 'إلى': 1, 'الى': 1, 'عن': 1, 'مع': 1, 'أو': 1, 'او': 1, 'ثم': 1, 'عند': 1, 'خلال': 1, 'عبر': 1, 'حتى': 1, 'بعد': 1, 'قبل': 1, 'ضد': 1, 'حول': 1, 'لدى': 1, 'نحو': 1, 'لكل': 1, 'ومن': 1, 'وفي': 1, 'و': 1, 'التي': 1, 'الذي': 1 };
+    var NUM_STOP = { 'و': 1, 'عند': 1, 'نسبة': 1, 'بنسبة': 1, 'من': 1, 'في': 1, 'على': 1, 'إلى': 1, 'الى': 1, 'حوالي': 1, 'نحو': 1, 'بنحو': 1, 'يبلغ': 1, 'تبلغ': 1, 'بلغ': 1, 'يساوي': 1, 'تقدر': 1, 'يقدر': 1, 'وصل': 1, 'وصلت': 1, 'إجمالي': 1, 'لا': 1, 'أكثر': 1, 'أقل': 1, 'ثم': 1, 'أو': 1, 'او': 1 };
+    function statLabel(preRaw, postRaw) {
+      var w = String(preRaw || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      if (w.length && w[0].length > 3 && w[0].charAt(0) === 'و') w[0] = w[0].slice(1);
+      while (w.length > 1 && NUM_STOP[w[w.length - 1]]) w.pop();
+      if (w.length > 3) w = w.slice(-3);
+      for (var t2 = w.length - 2; t2 >= 0; t2--) {
+        if (w[t2].length > 3 && w[t2].charAt(0) === 'و') { w = w.slice(t2); w[0] = w[0].slice(1); break; }
+      }
+      if (!w.length || NUM_STOP[w[w.length - 1]] || w.join(' ').length < 6) return '';
+      var post = String(postRaw || '').split(/[،,.:؛!؟\n]/)[0].replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      if (post.length) {
+        var tail = post.slice(0, 3);
+        while (tail.length > 1 && NUM_STOP[tail[tail.length - 1]]) tail.pop();
+        if (tail.length > 1 && !/^(و|أو|او|ثم)$/.test(tail[0])) w = w.concat(tail).slice(0, 5);
+      }
+      return w.join(' ');
+    }
+    function statsOf(texts) {
+      var out = [], seen = {}, re2 = /([0-9٠-٩][0-9٠-٩.,٫]*\s*(?:٪|%|جنيه|دولار|مليار|مليون|ألف)?)/;
+      for (var i2 = 0; i2 < texts.length && out.length < 2; i2++) {
+        var s4 = String(texts[i2] || ''), mm = s4.match(re2);
+        if (!mm) continue;
+        var v = mm[1].replace(/\s+/g, '');
+        if (seen[v]) continue;
+        if (!/[٪%]|جنيه|دولار|مليار|مليون|ألف/.test(v)) continue;
+        var parts = s4.split(mm[1]);
+        var lbl = statLabel(parts[0], parts[1] || '');
+        if (!lbl) continue;
+        seen[v] = 1;
+        out.push({ v: v, l: lbl });
+      }
+      return out;
+    }
     function shortLabel(t) {
       var q = String(t || '').split(/[،,:؛.!؟]/)[0].replace(/\s+/g, ' ').trim();
       var w = q.split(' ').filter(Boolean);
@@ -420,6 +427,25 @@
         var ll2 = wrap(lead, inner - 10, F(SZ.b)).slice(0, 4);
         ll2.forEach(function (l) { y += SZ.b * 1.52; o.push(T(x0, y - SZ.b * 0.36, l, SZ.b, 400, P.body)); });
         y += one ? 8 : 12;
+      }
+
+      var sstats = statsOf(pts);
+      if (sstats.length) {
+        var sg = one ? 10 : 14, sn = sstats.length, sw2 = (inner - sg * (sn - 1)) / sn;
+        var nf2 = one ? 21 : 27, sH = 0;
+        var sLabs = sstats.map(function (s5) { return wrap(s5.l, sw2 - 24, F(SZ.sl, 600)).slice(0, 2); });
+        var sMax = 0; sLabs.forEach(function (l) { if (l.length > sMax) sMax = l.length; });
+        sH = (one ? 12 : 16) + nf2 + 4 + sMax * SZ.sl * 1.35 + (one ? 10 : 14);
+        sstats.forEach(function (s5, k) {
+          var scx = rtl ? (x0 - sw2 * (k + 1) - sg * k) : (pad + sw2 * k + sg * k);
+          o.push(card(scx, y, sw2, sH, one ? 12 : 14));
+          var spx = rtl ? scx + sw2 - (one ? 13 : 16) : scx + (one ? 13 : 16);
+          var sty = y + (one ? 12 : 16) + nf2 * 0.92;
+          o.push(T(spx, sty, s5.v, nf2, 700, P.acc[(idx + k) % P.acc.length]));
+          var sly = sty + (one ? 5 : 7);
+          sLabs[k].forEach(function (l) { sly += SZ.sl * 1.35; o.push(T(spx, sly - SZ.sl * 0.35, l, SZ.sl, 600, P.body)); });
+        });
+        y += sH + (one ? 8 : 10);
       }
 
       var chips = [];
@@ -580,6 +606,10 @@
       seen[v] = 1;
       var pre = sents[j].split(mm[1])[0].replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
       while (pre.length > 1 && pre.join(' ').length > 26) pre.shift();
+      var STP = { 'و': 1, 'عند': 1, 'نسبة': 1, 'بنسبة': 1, 'من': 1, 'في': 1, 'على': 1, 'إلى': 1, 'الى': 1, 'حوالي': 1, 'نحو': 1, 'بنحو': 1, 'يبلغ': 1, 'تبلغ': 1, 'بلغ': 1, 'يساوي': 1, 'تقدر': 1, 'يقدر': 1, 'وصل': 1, 'وصلت': 1, 'إجمالي': 1, 'لا': 1, 'أكثر': 1, 'أقل': 1 };
+      while (pre.length && /^و./.test(pre[0]) && pre[0].length > 1) pre[0] = pre[0].slice(1);
+      while (pre.length > 1 && STP[pre[pre.length - 1]]) pre.pop();
+      if (pre.length > 3) pre = pre.slice(-3);
       var post = sents[j].split(mm[1])[1] || '';
       stats.push({ v: v, l: pre.length ? pre.join(' ') : post.replace(/\s+/g, ' ').trim().slice(0, 26) });
     }
