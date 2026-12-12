@@ -181,17 +181,21 @@
   }
 
   /* ---------- illustration library (clay set, chosen by the content) ---------- */
-  var ART = ['idea', 'money', 'growth', 'target', 'time', 'people', 'doc', 'shield', 'check'];
+  var ART = ['idea', 'money', 'growth', 'target', 'time', 'people', 'doc', 'shield', 'check', 'analysis', 'steps', 'market', 'flow'];
   var ARTKEYS = {
     idea: ['فكرة', 'أفكار', 'حل', 'حلول', 'ابتكار', 'رؤية', 'استراتيج', 'إبداع', 'فكر', 'idea', 'solution', 'strategy', 'vision', 'creative'],
-    money: ['مال', 'تكلفة', 'سعر', 'إيراد', 'ايراد', 'ربح', 'دخل', 'ميزانية', 'استثمار', 'جنيه', 'دولار', 'تمويل', 'قيمة', 'money', 'cost', 'price', 'revenue', 'budget', 'invest', 'income', 'profit'],
+    money: ['مال', 'تكلفة', 'سعر', 'إيراد', 'ايراد', 'ربح', 'دخل', 'ميزانية', 'جنيه', 'دولار', 'قيمة', 'حساب', 'وسيط', 'عمولة', 'رسوم', 'إيداع', 'money', 'cost', 'price', 'revenue', 'budget', 'income', 'profit', 'account', 'broker', 'fee'],
     growth: ['نمو', 'زيادة', 'ارتفاع', 'تطور', 'تحسن', 'نسبة', 'معدل', 'توسع', 'growth', 'increase', 'rate', 'up', 'scale', 'expansion'],
     target: ['هدف', 'أهداف', 'غاية', 'غرض', 'مستهدف', 'target', 'goal', 'objective', 'aim'],
     time: ['وقت', 'موعد', 'جدول', 'ساعة', 'أسبوع', 'شهر', 'يوم', 'مرحلة', 'خطة', 'زمن', 'سنة', 'time', 'deadline', 'week', 'month', 'phase', 'schedule'],
     people: ['فريق', 'عميل', 'عملاء', 'ناس', 'مجتمع', 'شركاء', 'تواصل', 'موظف', 'جمهور', 'مستخدم', 'team', 'customer', 'people', 'user', 'partner', 'community'],
     doc: ['عقد', 'مستند', 'ورق', 'تقرير', 'قانون', 'سياسة', 'شروط', 'ملف', 'document', 'contract', 'report', 'policy', 'legal', 'file'],
-    shield: ['خطر', 'مخاطر', 'أمان', 'حماية', 'مشكلة', 'تحدي', 'تحديات', 'عقبة', 'risk', 'safety', 'security', 'challenge', 'problem'],
-    check: ['خطوة', 'خطوات', 'إجراء', 'تنفيذ', 'نتيجة', 'مكسب', 'step', 'action', 'result', 'done', 'check']
+    shield: ['خطر', 'مخاطر', 'مخاطرة', 'أمان', 'حماية', 'مشكلة', 'تحدي', 'تحديات', 'عقبة', 'تحوط', 'درع', 'محفظة', 'تنويع', 'توزيع', 'قطاعات', 'وقف الخسارة', 'risk', 'safety', 'security', 'challenge', 'problem', 'hedge', 'portfolio', 'diversif'],
+    analysis: ['تحليل', 'أساسي', 'اساسي', 'ميزان', 'تقييم', 'قياس', 'مضاعف', 'analysis', 'fundamental', 'measure', 'compare', 'valuation'],
+    market: ['بورصة', 'سوق', 'تداول', 'أسهم', 'اسهم', 'شركات مقيدة', 'market', 'exchange', 'stock', 'bourse'],
+    flow: ['تدفق', 'تدفقات', 'أجنبي', 'أجانب', 'صافي شراء', 'استثمار أجنبي', 'flow', 'inflow', 'foreign'],
+    steps: ['خطوة', 'خطوات', 'مراحل', 'مرحلة', 'تنفيذ', 'إجراء', 'ترتيب', 'سلّم', 'سلم', 'step', 'steps', 'phase', 'action'],
+    check: ['نتيجة', 'مكسب', 'انجاز', 'إنجاز', 'result', 'done', 'check', 'success']
   };
   function artFor(txt, i) {
     var s = String(txt || '').toLowerCase(), best = '', bestN = 0;
@@ -244,6 +248,29 @@
     } else if (kind === 'check') {
       i2.push('<circle cx="50" cy="50" r="23" fill="' + acc + '"/>');
       i2.push('<path d="M38 51l8 9 16-18" stroke="' + w + '" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>');
+    } else if (kind === 'analysis') {
+      i2.push('<rect x="24" y="60" width="12" height="20" rx="5" fill="' + d + '"/>');
+      i2.push('<rect x="42" y="50" width="12" height="30" rx="5" fill="' + acc + '"/>');
+      i2.push('<rect x="60" y="42" width="12" height="38" rx="5" fill="' + d + '"/>');
+      i2.push('<circle cx="54" cy="38" r="16" fill="none" stroke="' + acc + '" stroke-width="6"/>');
+      i2.push('<line x1="66" y1="50" x2="78" y2="62" stroke="' + acc + '" stroke-width="7" stroke-linecap="round"/>');
+    } else if (kind === 'market') {
+      i2.push('<rect x="24" y="64" width="52" height="8" rx="3" fill="' + d + '"/>');
+      i2.push('<rect x="26" y="44" width="9" height="20" rx="3" fill="' + acc + '"/>');
+      i2.push('<rect x="45" y="44" width="9" height="20" rx="3" fill="' + acc + '"/>');
+      i2.push('<rect x="65" y="44" width="9" height="20" rx="3" fill="' + acc + '"/>');
+      i2.push('<path d="M22 42L50 24l28 18z" fill="' + d + '"/>');
+    } else if (kind === 'flow') {
+      i2.push('<path d="M22 30c14 4 22 14 24 26" stroke="' + acc + '" stroke-width="6" fill="none" stroke-linecap="round"/>');
+      i2.push('<circle cx="38" cy="40" r="7" fill="' + d + '"/>');
+      i2.push('<circle cx="45" cy="55" r="7" fill="' + d + '"/>');
+      i2.push('<path d="M44 70c0-6 5-10 12-10s12 4 12 10z" fill="' + acc + '"/>');
+      i2.push('<rect x="46" y="66" width="20" height="14" rx="6" fill="' + acc + '"/>');
+    } else if (kind === 'steps') {
+      i2.push('<rect x="22" y="64" width="22" height="14" rx="5" fill="' + d + '"/>');
+      i2.push('<rect x="40" y="48" width="22" height="30" rx="5" fill="' + acc + '"/>');
+      i2.push('<rect x="58" y="32" width="22" height="46" rx="5" fill="' + d + '"/>');
+      i2.push('<path d="M30 56l12-12 10 6 14-16" stroke="' + acc + '" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>');
     } else {
       i2.push('<circle cx="50" cy="42" r="19" fill="' + acc + '"/>');
       i2.push('<ellipse cx="44" cy="35" rx="7" ry="5" fill="' + w + '" opacity=".5"/>');
@@ -285,6 +312,11 @@
         T(cx, cy + r * 0.3, txt, Math.round(r * 0.9), 700, '#fff', 'middle');
     }
     function art(kind, x, yy, size, acc, puck) {
+      var img = (typeof window !== 'undefined' && window.MM_CLAY) ? window.MM_CLAY[kind] : '';
+      if (img) {
+        return '<g transform="translate(' + x + ',' + yy + ')"><image x="0" y="0" width="' + size + '" height="' + size +
+          '" preserveAspectRatio="xMidYMid meet" href="' + img + '"/></g>';
+      }
       return '<g transform="translate(' + x + ',' + yy + ') scale(' + (size / 100) + ')">' + clayArt(kind, P, acc, puck) + '</g>';
     }
 
@@ -355,11 +387,14 @@
       seenK[k] = 1; secKinds.push(k);
     });
 
+    var LBL_VERB = { 'افتح': 'فتح', 'أفتح': 'فتح', 'اغلق': 'إغلاق', 'أغلق': 'إغلاق', 'ابدأ': 'بدء', 'إبدأ': 'بدء', 'حدد': 'تحديد', 'اختر': 'اختيار', 'راجع': 'مراجعة', 'قيّم': 'تقييم', 'قيم': 'تقييم', 'ادرس': 'دراسة', 'احسب': 'حساب', 'استثمر': 'استثمار', 'تابع': 'متابعة', 'وزّع': 'توزيع', 'وزع': 'توزيع', 'اشتر': 'شراء', 'راقب': 'مراقبة', 'خطط': 'تخطيط', 'استخدم': 'استخدام', 'جهّز': 'تجهيز', 'جهز': 'تجهيز', 'قارن': 'مقارنة', 'قسّم': 'تقسيم', 'قسم': 'تقسيم', 'سجّل': 'تسجيل', 'سجل': 'تسجيل', 'اضبط': 'ضبط', 'حلّل': 'تحليل', 'حلل': 'تحليل', 'طبّق': 'تطبيق', 'طبق': 'تطبيق', 'أنشئ': 'إنشاء', 'انشئ': 'إنشاء', 'افهم': 'فهم', 'اطلع': 'اطلاع', 'تواصل': 'تواصل', 'اشترك': 'اشتراك' };
+    var LBL_STOP = { 'بين': 1, 'على': 1, 'في': 1, 'من': 1, 'إلى': 1, 'الى': 1, 'عن': 1, 'مع': 1, 'أو': 1, 'او': 1, 'ثم': 1, 'عند': 1, 'خلال': 1, 'عبر': 1, 'حتى': 1, 'بعد': 1, 'قبل': 1, 'ضد': 1, 'حول': 1, 'لدى': 1, 'نحو': 1, 'لكل': 1, 'ومن': 1, 'وفي': 1, 'و': 1, 'التي': 1, 'الذي': 1 };
     function shortLabel(t) {
       var q = String(t || '').split(/[،,:؛.!؟]/)[0].replace(/\s+/g, ' ').trim();
       var w = q.split(' ').filter(Boolean);
+      if (w.length) { var vb = LBL_VERB[w[0]]; if (vb) w[0] = vb; }
       if (w.length > 3) w = w.slice(0, 3);
-      while (w.length > 1 && w.join(' ').length > 18) w.pop();
+      while (w.length > 1 && (LBL_STOP[w[w.length - 1]] || w.join(' ').length > 18)) w.pop();
       return w.join(' ');
     }
     function dateOf(t) {
