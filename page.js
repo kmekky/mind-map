@@ -119,9 +119,9 @@
   }
   function darkHex(hex, k) { var c = rgb2hsl.apply(null, hx2rgb(hex)); return hsl2hex(c[0], Math.min(1, c[1] * 1.05), Math.max(0.08, c[2] * (1 - (k || 0.2)))); }
   var TONE = {
-    bg1: { d: [0.14, 0.26], l: [0.975, 0.45] },
+    bg1: { d: [0.11, 0.24], l: [0.975, 0.45] },
     bg2: { d: [0.10, 0.30], l: [0.950, 0.40] },
-    card: { d: [0.20, 0.18], l: [0.995, 0.30] },
+    card: { d: [0.17, 0.16], l: [0.995, 0.30] },
     edge: { d: [0.32, 0.22], l: [0.900, 0.40] },
     shadow: { d: [0.05, 0.30], l: [0.800, 0.35] },
     ink: { d: [0.95, 0.07], l: [0.130, 0.25] },
@@ -170,9 +170,9 @@
     o.card = T2(P.card, 'card');
     o.edge = toneHex(shiftHex(P.edge, deg * 0.35), t, dir, 'edge');
     o.shadow = toneHex(shiftHex(P.shadow, deg), t, dir, 'shadow');
-    o.ink = fitText(T2(P.ink, 'ink'), o.card, o.bg1, 7);
-    o.body = fitText(T2(P.body, 'body'), o.card, o.bg1, 5.2);
-    o.mut = fitText(T2(P.mut, 'mut'), o.card, o.bg1, 3.9);
+    o.ink = fitText(T2(P.ink, 'ink'), o.card, o.bg1, 9);
+    o.body = fitText(T2(P.body, 'body'), o.card, o.bg1, 6.6);
+    o.mut = fitText(T2(P.mut, 'mut'), o.card, o.bg1, 4.6);
     return o;
   }
 
@@ -309,24 +309,27 @@
     var stats = (d.stats || []).filter(function (s) { return s && (s.v || s.value); }).slice(0, 4);
     if (stats.length) {
       var per = one ? Math.min(2, stats.length) : Math.min(4, stats.length);
-      var gap = one ? 10 : 18, cw = (inner - gap * (per - 1)) / per;
-      for (var i = 0; i < stats.length; i += per) {
-        var row = stats.slice(i, i + per);
-        for (var j = 0; j < row.length; j++) {
+      var gap = one ? 10 : 16, nf = one ? 24 : 34;
+      for (var r2 = 0; r2 < Math.ceil(stats.length / per); r2++) {
+        var row = stats.slice(r2 * per, r2 * per + per);
+        var cw = (inner - gap * (row.length - 1)) / row.length;
+        var lw = cw - (one ? 26 : 36), hmax = 0;
+        var blocks = row.map(function (s2, j) {
+          var ll = wrap(String(s2.l || s2.label || ''), lw, F(SZ.sl, 600)).slice(0, 3);
+          var h = (one ? 14 : 20) + nf + 4 + ll.length * SZ.sl * 1.4 + (one ? 12 : 16);
+          if (h > hmax) hmax = h;
+          return { acc: P.acc[(r2 * per + j) % P.acc.length], v: String(s2.v || s2.value || ''), ll: ll, h: h };
+        });
+        blocks.forEach(function (b2, j) {
           var cx = rtl ? (x0 - cw * (j + 1) - gap * j) : (pad + cw * j + gap * j);
-          var s2 = row[j];
-          o.push(card(cx, y, cw, SZ.st, SZ.r));
-          var acc = P.acc[j % P.acc.length], rr = one ? 24 : 34;
-          var ccx = rtl ? cx + cw - (one ? 38 : 52) : cx + (one ? 38 : 52);
-          o.push(coin(ccx, y + SZ.st / 2, rr, acc, String(s2.v || s2.value || '')));
-          var lbl = String(s2.l || s2.label || '');
-          var ll = wrap(lbl, one ? (cw - 96) : (cw - 130), F(SZ.sl, 600)).slice(0, 3);
-          var lx = rtl ? ccx - rr - 12 : ccx + rr + 12;
-          ll.forEach(function (l, k) {
-            o.push(T(lx, y + SZ.st / 2 + (k - (ll.length - 1) / 2) * (SZ.sl * 1.35) + SZ.sl * 0.35, l, SZ.sl, 600, P.body, rtl ? 'end' : 'start'));
-          });
-        }
-        y += SZ.st + (one ? 10 : 16);
+          o.push(card(cx, y, cw, hmax, SZ.r));
+          var px = rtl ? cx + cw - (one ? 14 : 18) : cx + (one ? 14 : 18);
+          var ty = y + (one ? 14 : 20) + nf * 0.92;
+          o.push(T(px, ty, b2.v, nf, 700, b2.acc));
+          var ly = ty + (one ? 6 : 8);
+          b2.ll.forEach(function (l) { ly += SZ.sl * 1.4; o.push(T(px, ly - SZ.sl * 0.35, l, SZ.sl, 600, P.body)); });
+        });
+        y += hmax + (one ? 10 : 16);
       }
       y += one ? 4 : 8;
     }
@@ -351,7 +354,7 @@
       var tx = rtl ? x + w - (one ? 26 : 34) : x + (one ? 26 : 34);
       var icy = yy + (one ? 14 : 16);
       var icx = rtl ? x + (one ? 12 : 14) : x + w - ic - (one ? 12 : 14);
-      g.push(art(artFor(head + ' ' + pts.join(' '), idx), icx, icy, ic, acc, false));
+      g.push(art(secKinds[idx] || artFor(head, idx), icx, icy, ic, acc, false));
       var cy = yy + (one ? 26 : 34);
       hl.forEach(function (l) { g.push(T(tx, cy, l, SZ.h, 700, P.ink)); cy += SZ.h * 1.34; });
       cy += one ? 4 : 8;
@@ -366,6 +369,17 @@
       return { svg: g.join(''), h: h };
     }
 
+    var secKinds = [], seenK = {};
+    secs.forEach(function (s3, i) {
+      var k = artFor(String(s3.h || s3.heading || '') + ' ' + (s3.pts || s3.points || []).join(' '), i);
+      if (seenK[k]) {
+        for (var t3 = 1; t3 <= ART.length; t3++) {
+          var cand = ART[(i + t3) % ART.length];
+          if (!seenK[cand]) { k = cand; break; }
+        }
+      }
+      seenK[k] = 1; secKinds.push(k);
+    });
     if (secs.length) {
       if (one) {
         secs.forEach(function (s3, i) {
@@ -391,12 +405,14 @@
     y += one ? 34 : 46;
 
     var H = Math.round(y);
+    var VIG_C = (P.flat || lumHex(P.bg1) < 0.45) ? '#ffffff' : '#fff8e6';
+    var VIG_O = (P.flat || lumHex(P.bg1) < 0.45) ? '.10' : '.9';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:100%;height:auto">' +
       '<defs>' +
         '<filter id="cl" x="-20%" y="-30%" width="140%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="' + P.shadow + '" flood-opacity="0.20"/></filter>' +
         '<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P.bg1 + '"/><stop offset="1" stop-color="' + P.bg2 + '"/></linearGradient>' +
         '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
-        '<radialGradient id="vig" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="' + (P.flat ? '#ffffff' : '#fff8e6') + '" stop-opacity="' + (P.flat ? '.10' : '.9') + '"/><stop offset="1" stop-color="' + (P.flat ? '#ffffff' : '#fff8e6') + '" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="vig" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="' + VIG_C + '" stop-opacity="' + VIG_O + '"/><stop offset="1" stop-color="' + VIG_C + '" stop-opacity="0"/></radialGradient>' +
         '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>' +
       '</defs>' +
       '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bg)"/>' +
