@@ -230,7 +230,7 @@
       copyLink: 'نسخ الرابط', shareNow: 'مشاركة…', copied: 'تم نسخ الرابط',
       hint: 'الصق النص أو ارفع مستندًا ثم اضغط حوّل. يقبل docx و PDF النصي و txt.', axisLbl: 'المحور', sumAxes: 'ملخص في {n} محاور',
       noMap: 'لا توجد خريطة بعد. حوّل نصًا أو مستندًا أولًا.', noRes: 'لا نتائج مطابقة.', results: 'الأقسام المطابقة',
-      clearAll: 'مسح الكل', nodesW: 'عقدة', credit: 'مصنوع من أجل كريم مكي' },
+      clearAll: 'مسح الكل', nodesW: 'عقدة', credit: 'مصنوع من أجل كريم مكي', busyShort: 'جارٍ التحويل…', pct: '٪' },
     en: { ttl: 'Mind map & infographic', menu: 'Menu', searchPh: 'Search the page…', qClear: 'Clear search',
       tab_map: 'Mind map', tab_info: 'Infographic',
       secConvert: 'Convert', secMap: 'Map', secInfo: 'Infographic', secExport: 'Export',
@@ -240,7 +240,7 @@
       copyLink: 'Copy link', shareNow: 'Share…', copied: 'Link copied',
       hint: 'Paste the text or upload a document, then press Convert. Accepts docx, text PDF and txt.', axisLbl: 'Axis', sumAxes: 'A summary in {n} axes',
       noMap: 'No map yet. Convert a text or a document first.', noRes: 'No matching results.', results: 'Matching sections',
-      clearAll: 'Clear all', nodesW: 'nodes', credit: 'Made for Karim Mekky' },
+      clearAll: 'Clear all', nodesW: 'nodes', credit: 'Made for Karim Mekky', busyShort: 'Converting…', pct: '%' },
     fr: { ttl: 'Carte mentale et infographie', menu: 'Menu', searchPh: 'Rechercher dans la page…', qClear: 'Effacer la recherche',
       tab_map: 'Carte mentale', tab_info: 'Infographie',
       secConvert: 'Convertir', secMap: 'Carte', secInfo: 'Infographie', secExport: 'Exporter',
@@ -250,7 +250,7 @@
       copyLink: 'Copier le lien', shareNow: 'Partager…', copied: 'Lien copié',
       hint: 'Collez le texte ou téléversez un document, puis lancez la conversion. Formats : docx, PDF texte et txt.', axisLbl: 'Axe', sumAxes: 'Un résumé en {n} axes',
       noMap: "Pas encore de carte. Convertissez d'abord un texte ou un document.", noRes: 'Aucun résultat.', results: 'Sections correspondantes',
-      clearAll: 'Tout effacer', nodesW: 'nœuds', credit: 'Fait pour Karim Mekky' }
+      clearAll: 'Tout effacer', nodesW: 'nœuds', credit: 'Fait pour Karim Mekky', busyShort: 'Conversion…', pct: '%' }
   };
   Object.keys(L2).forEach(function (k) { if (!L[k]) L[k] = {}; for (var j in L2[k]) L[k][j] = L2[k][j]; });
 
@@ -545,6 +545,36 @@
     document.body.appendChild(a); a.click();
     setTimeout(function () { a.remove(); URL.revokeObjectURL(a.href); }, 800);
   }
+  /* ---------- busy indicator: hourglass + percentage ---------- */
+  var busyRaf = 0, busyStart = 0, busyHide = 0;
+  function showBusy(label) {
+    var b = el('busy'); if (!b) return;
+    clearTimeout(busyHide);
+    toast('');
+    b.hidden = false;
+    var l = el('busyLbl'); if (l) l.textContent = label || T('busyShort');
+    var pc = el('busyPct'); if (pc) pc.textContent = '0' + T('pct');
+    var bar = el('busyBar'); if (bar) bar.style.width = '0%';
+    busyStart = Date.now();
+    cancelAnimationFrame(busyRaf);
+    (function tick() {
+      var t = (Date.now() - busyStart) / 1000;
+      var v = Math.min(96, 100 * (1 - Math.exp(-t / 26)));
+      var pct = el('busyPct'), bb = el('busyBar');
+      if (pct) pct.textContent = Math.round(v) + T('pct');
+      if (bb) bb.style.width = v.toFixed(1) + '%';
+      busyRaf = requestAnimationFrame(tick);
+    })();
+  }
+  function finishBusy() {
+    cancelAnimationFrame(busyRaf);
+    var b = el('busy'); if (!b) return;
+    var pct = el('busyPct'), bb = el('busyBar');
+    if (pct) pct.textContent = '100' + T('pct');
+    if (bb) bb.style.width = '100%';
+    clearTimeout(busyHide);
+    busyHide = setTimeout(function () { if (el('busy')) el('busy').hidden = true; }, 750);
+  }
   function clearAll() {
     destroyMap(); infoData = null; pendingMap = null; lastState = null;
     var out = el('infoOut'); if (out) out.innerHTML = '';
@@ -553,7 +583,7 @@
   }
   function convert(text, name) {
     if (!text || !text.trim()) return toast(T('need'));
-    toast(T('busy'));
+    showBusy(T('busyShort'));
     aiCall('both', text, name, function (err, j) {
       var okMap = false, okInfo = false, nodes = 0, usedLocal = false;
       if (!err && j) {
@@ -565,6 +595,7 @@
       }
       if (okMap) { destroyMap(); buildMap(); }
       renderInfo();
+      finishBusy();
       if (shell.filter === 'convert') shell.filter = shell.tab === 'map' ? 'map' : 'info';
       renderMenu(); applyView();
       if (okMap || okInfo) {
@@ -574,6 +605,7 @@
         toast(T('ok') + (parts.length ? ': ' + parts.join(' · ') : ''));
         var pb = el('pasteBox'); if (pb && window.innerWidth < 700) pb.rows = 2;
       } else {
+        finishBusy();
         toast(T('bad') + (err && err.message ? ' [' + err.message + ']' : ''));
       }
     });
