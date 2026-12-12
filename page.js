@@ -10,7 +10,7 @@
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'اختر ملفًا', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'لم يكتمل التحويل هذه المرة',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', baseCol: 'اللون الأساسي', tone: 'الدرجة', lighter: 'فاتح', darker: 'غامق', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
-      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', modeAi: 'AI', modeLocal: 'نسخة محلية', modeNone: 'غير متاح', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
+      mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', modeAi: 'نسخة الذكاء الاصطناعي', modeLocal: 'نسخة محلية', modeNone: 'غير متاح', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'Choose a file', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'the conversion did not complete this time',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', baseCol: 'Base colour', tone: 'Tone', lighter: 'Light', darker: 'Dark', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
@@ -63,7 +63,9 @@
     (function walk(list, pid, depth) {
       if (!list || !list.length || depth > 5) return;
       for (var i = 0; i < list.length && count < MAX; i++) {
-        var it = list[i] || {}, tx = String(it.t || it.text || it.title || '').replace(/\s+/g, ' ').trim();
+        var it = list[i] || {}, tx = String(it.t || it.text || it.title || '')
+          .replace(/\s*\((?:ai|gpt|gemini)[^)]*\)\s*/gi, ' ')
+          .replace(/\s+/g, ' ').trim();
         if (!tx) continue;
         var id = add(pid, tx.slice(0, 160)); count++;
         walk(it.children || it.nodes || [], id, depth + 1);
@@ -170,15 +172,15 @@
     if (!deg && !t) return P;
     var o = {}, k;
     for (k in P) o[k] = P[k];
-    function T2(c, kind) { return toneHex(shiftHex(c, kind === 'acc' ? deg : 0), t, dir, kind); }
+    function T2(c, kind) { return toneHex(shiftHex(c, deg * (kind === 'acc' ? 1 : 0.6)), t, dir, kind); }
     o.acc = P.acc.map(function (c) { return T2(c, 'acc'); });
     o.bg1 = T2(P.bg1, 'bg1');
     o.bg2 = T2(P.bg2, 'bg2');
     o.card = T2(P.card, 'card');
     o.edge = toneHex(shiftHex(P.edge, deg * 0.35), t, dir, 'edge');
     o.shadow = toneHex(shiftHex(P.shadow, deg), t, dir, 'shadow');
-    o.band = toneHex(P.band, t, dir, 'ink');
-    o.bandInk = toneHex(P.bandInk, t, dir, 'card');
+    o.band = toneHex(shiftHex(P.band, deg * 0.6), t, dir, 'ink');
+    o.bandInk = toneHex(shiftHex(P.bandInk, deg * 0.25), t, dir, 'card');
     o.ink = fitText(T2(P.ink, 'ink'), o.card, o.bg1, 9);
     o.body = fitText(T2(P.body, 'body'), o.card, o.bg1, 6.6);
     o.mut = fitText(T2(P.mut, 'mut'), o.card, o.bg1, 4.6);
@@ -319,8 +321,9 @@
     function art(kind, x, yy, size, acc, puck) {
       var img = (typeof window !== 'undefined' && window.MM_CLAY) ? window.MM_CLAY[kind] : '';
       if (img) {
+        var hf = palHue ? ' style="filter:hue-rotate(' + palHue + 'deg)"' : '';
         return '<g transform="translate(' + x + ',' + yy + ')"><image x="0" y="0" width="' + size + '" height="' + size +
-          '" preserveAspectRatio="xMidYMid meet" href="' + img + '"/></g>';
+          '" preserveAspectRatio="xMidYMid meet" href="' + img + '"' + hf + '/></g>';
       }
       return '<g transform="translate(' + x + ',' + yy + ') scale(' + (size / 100) + ')">' + clayArt(kind, P, acc, puck) + '</g>';
     }
