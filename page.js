@@ -41,6 +41,7 @@
           var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
           if (!j) return end(new Error('bad_response'));
           if (j.error) return end(new Error(j.error));
+          if (j.ok === false) return end(new Error((j.errors && j.errors[0]) ? String(j.errors[0]).slice(0, 80) : 'ai_failed'));
           end(null, j);
         })['catch'](function (e) { end(e || new Error('net')); });
     } catch (e) { end(e); }
@@ -954,6 +955,10 @@
         infoData = localInfo(null, text, name); okInfo = true; usedLocal = true; infoMode = 'local'; mapMode = 'none';
         var lt = localTree(text, name), lm = lt ? treeToMap(lt, name) : null;
         if (lm) { pendingMap = lm; nodes = Object.keys(lm.nodes).length; okMap = true; usedLocalMap = true; mapMode = 'local'; }
+      }
+      if (!okMap) {
+        var lt2 = localTree(text, name), lm2 = lt2 ? treeToMap(lt2, name) : null;
+        if (lm2) { pendingMap = lm2; nodes = Object.keys(lm2.nodes).length; okMap = true; usedLocalMap = true; mapMode = 'local'; }
       }
       if (okMap) { destroyMap(); buildMap(); } else { destroyMap(); }
       renderInfo();
