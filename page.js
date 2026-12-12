@@ -358,8 +358,8 @@
     function shortLabel(t) {
       var q = String(t || '').split(/[،,:؛.!؟]/)[0].replace(/\s+/g, ' ').trim();
       var w = q.split(' ').filter(Boolean);
-      if (w.length > 4) w = w.slice(0, 4);
-      while (w.length > 1 && w.join(' ').length > 24) w.pop();
+      if (w.length > 3) w = w.slice(0, 3);
+      while (w.length > 1 && w.join(' ').length > 18) w.pop();
       return w.join(' ');
     }
     function dateOf(t) {
@@ -389,9 +389,10 @@
 
       var chips = [];
       pts.slice(1).forEach(function (q) { var sl = shortLabel(q); if (sl && chips.length < 3) chips.push(sl); });
-      if (chips.length >= 2) {
+      if (!chips.length && pts.length) { var one0 = shortLabel(pts[0]); if (one0) chips = [one0]; }
+      if (chips.length) {
         var cg = one ? 9 : 14, cn = chips.length, cwid = (inner - cg * (cn - 1)) / cn;
-        var isz = Math.min(one ? 86 : 96, cwid - 22);
+        var isz = Math.min(one ? 86 : 96, cwid - 22, one ? 96 : 110);
         var labs = chips.map(function (lbl) { return wrap(lbl, cwid - 16, F(SZ.f + 1, 700)).slice(0, 2); });
         var maxl = 0; labs.forEach(function (l) { if (l.length > maxl) maxl = l.length; });
         var cellH = isz + (one ? 26 : 32) + maxl * (SZ.f + 1) * 1.35;
@@ -719,7 +720,7 @@
     var e = el('toast'); if (!e) return;
     e.textContent = t || ''; e.hidden = !t;
     clearTimeout(toastTimer);
-    if (t) toastTimer = setTimeout(function () { e.hidden = true; }, 7000);
+    if (t) toastTimer = setTimeout(function () { e.hidden = true; }, 4200);
   }
   function msg(t) { toast(t); }
   function openMenu(v) {
