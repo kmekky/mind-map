@@ -7,15 +7,15 @@
   var FONT = '"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,Arial,sans-serif';
 
   var L = {
-    ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
+    ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'اختر ملفًا', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'لم يكتمل التحويل هذه المرة',
       empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', baseCol: 'اللون الأساسي', tone: 'الدرجة', lighter: 'فاتح', darker: 'غامق', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
       mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', modeAi: 'AI', modeLocal: 'نسخة محلية', modeNone: 'غير متاح', mapFail: 'الخريطة لم تُنشأ — جرّب نصًا أطول أو أعد المحاولة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
-    en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
+    en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'Choose a file', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'the conversion did not complete this time',
       empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', baseCol: 'Base colour', tone: 'Tone', lighter: 'Light', darker: 'Dark', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
       mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', modeAi: 'AI', modeLocal: 'local copy', modeNone: 'not available', mapFail: 'the map was not created — try a longer text or retry', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
-    fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
+    fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Choisir un fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'la conversion n\'a pas abouti cette fois',
       empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', baseCol: 'Couleur de base', tone: 'Teinte', lighter: 'Clair', darker: 'Foncé', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
       mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', modeAi: 'IA', modeLocal: 'version locale', modeNone: 'non disponible', mapFail: "la carte n'a pas été créée — essayez un texte plus long", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
