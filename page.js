@@ -9,19 +9,19 @@
   var L = {
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', map: 'خريطة', info: 'إنفوجرافيك', both: 'الاثنين', file: 'مستند', text: 'نص', go: 'حوّل',
       pastePh: 'الصق النص هنا ثم اضغط تحويل', busy: 'جارٍ التحويل بالذكاء الاصطناعي… قد يستغرق نصف دقيقة', ok: 'تم التحويل', bad: 'لم يكتمل التحويل هذه المرة',
-      empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
+      empty: 'لم أجد نصًا في الملف', big: 'الملف كبير جدًا (الحد 20 ميجابايت)', pal: 'اللوحة', baseCol: 'اللون الأساسي', tone: 'الدرجة', lighter: 'فاتح', darker: 'غامق', dl: 'تنزيل', clear: 'مسح', need: 'ارفع مستندًا أو الصق نصًا أولًا',
       mapDone: 'خريطة', infoDone: 'إنفوجرافيك', noInfo: 'لا يوجد إنفوجرافيك بعد', infoFail: 'الإنفوجرافيك نسخة محلية', localNote: 'نسخة محلية', mapFail: 'لم تُنشأ الخريطة هذه المرة', readBusy: 'جارٍ قراءة الملف…', theme: 'الوضع', lang: 'اللغة', credit: 'مصنوع من أجل كريم مكي' },
     en: { ttl: 'Mind map & infographic', map: 'Mind map', info: 'Infographic', both: 'Both', file: 'File', text: 'Text', go: 'Convert',
       pastePh: 'Paste the text here, then press convert', busy: 'Converting with AI… this can take half a minute', ok: 'Converted', bad: 'the conversion did not complete this time',
-      empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
+      empty: 'No text found in the file', big: 'File too large (20 MB limit)', pal: 'Palette', baseCol: 'Base colour', tone: 'Tone', lighter: 'Light', darker: 'Dark', dl: 'Download', clear: 'Clear', need: 'Upload a document or paste text first',
       mapDone: 'mind map', infoDone: 'infographic', noInfo: 'no infographic yet', infoFail: 'infographic local copy', localNote: 'local copy', mapFail: 'the map was not created this time', readBusy: 'Reading the file…', theme: 'Appearance', lang: 'Language', credit: 'Made for Karim Mekky' },
     fr: { ttl: 'Carte mentale et infographie', map: 'Carte', info: 'Infographie', both: 'Les deux', file: 'Fichier', text: 'Texte', go: 'Convertir',
       pastePh: 'Collez le texte ici, puis lancez la conversion', busy: 'Conversion par IA en cours… une trentaine de secondes', ok: 'Converti', bad: 'la conversion n\'a pas abouti cette fois',
-      empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
+      empty: 'Aucun texte trouvé dans le fichier', big: 'Fichier trop volumineux (20 Mo)', pal: 'Palette', baseCol: 'Couleur de base', tone: 'Teinte', lighter: 'Clair', darker: 'Foncé', dl: 'Télécharger', clear: 'Effacer', need: 'Téléversez un document ou collez du texte',
       mapDone: 'carte', infoDone: 'infographie', noInfo: "pas encore d'infographie", infoFail: "infographie en version locale", localNote: 'version locale', mapFail: "la carte n'a pas été créée cette fois", readBusy: 'Lecture du fichier…', theme: 'Apparence', lang: 'Langue', credit: 'Fait pour Karim Mekky' }
   };
 
-  var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, pendingMap = null, mapApp = null, infoData = null;
+  var lang = 'ar', theme = 'clay', mode = 'both', pal = 0, palHue = 0, palL = 50, pendingMap = null, mapApp = null, infoData = null;
 
   function T(k) { return (L[lang] && L[lang][k]) || L.ar[k] || k; }
   function uid(p) { return (p || 'n') + Math.random().toString(36).slice(2, 9); }
@@ -67,12 +67,13 @@
     return m;
   }
 
-  /* ---------- infographic ---------- */
-  var PALS = [
-    { bg: '#f6ecd9', card: '#fff8ea', ink: '#4a2f1e', mut: '#8a6b52', line: '#e6d6bd', acc: ['#c4623a', '#d9a030', '#b24d3a', '#5b7fb0', '#8a63a0', '#6b8f45'] },
-    { bg: '#f4f5f0', card: '#ffffff', ink: '#1c2b2b', mut: '#5d6b6b', line: '#d5dad3', acc: ['#1f6f6b', '#c9871f', '#b8453a', '#4a6fa5', '#7a5aa6', '#3f8f4f'] },
-    { bg: '#10181a', card: '#16262a', ink: '#eef3f1', mut: '#9fb3ad', line: '#24383c', acc: ['#57b3a6', '#e0b04a', '#d97a63', '#7fa8dd', '#b892d0', '#8bc34a'] },
-    { bg: '#f6f1ea', card: '#ffffff', ink: '#3a2b21', mut: '#7d6a5c', line: '#e3d8cc', acc: ['#b4531f', '#0f766e', '#7c3aed', '#b91c1c', '#0e7490', '#4d7c0f'] }
+  /* ---------- infographic: clay renderer, palettes, illustration library ---------- */
+  var PALETTES = [
+    { names: { ar: 'طيني', en: 'Earthy', fr: 'Terreux' }, bg1: '#f7ecd6', bg2: '#efe0c4', card: '#fffaf0', edge: '#e7d6b8', ink: '#4a2f1e', mut: '#8a6b52', body: '#5c4432', shadow: '#8e5a35', acc: ['#c4623a', '#c9871f', '#6b8f45', '#5b7fb0'] },
+    { names: { ar: 'عسلي', en: 'Honey', fr: 'Miel' }, bg1: '#f9f0d9', bg2: '#f1e2c2', card: '#fffdf3', edge: '#e8d3a6', ink: '#4a3720', mut: '#8b7350', body: '#5e4a2c', shadow: '#8b6a32', acc: ['#c9871f', '#b3701a', '#a8912a', '#8a6a2a'] },
+    { names: { ar: 'زيتوني', en: 'Olive', fr: 'Olive' }, bg1: '#f3f0d8', bg2: '#e7e3c4', card: '#fdfcf1', edge: '#d9d6b4', ink: '#3d4028', mut: '#767a58', body: '#4f5335', shadow: '#6d7042', acc: ['#6b8f45', '#7f9a3a', '#a08a2c', '#4f7d63'] },
+    { names: { ar: 'أزرق', en: 'Blue', fr: 'Bleu' }, bg1: '#eef1e9', bg2: '#e2e7de', card: '#fbfcf7', edge: '#d3dacb', ink: '#2b3a3a', mut: '#63736f', body: '#3c4a48', shadow: '#4c5f5c', acc: ['#5b7fb0', '#4a7f86', '#6f6aa0', '#8a6a4a'] },
+    { names: { ar: 'كحلي ذهبي', en: 'Navy gold', fr: 'Bleu nuit or' }, flat: true, bg1: '#1d2c47', bg2: '#18243b', card: '#243654', edge: '#354d72', ink: '#f4efe2', mut: '#b7c2d4', body: '#e3e0d4', shadow: '#0b1526', acc: ['#c9a227', '#d9b44a', '#93a9c6', '#b08d57'] }
   ];
   var mc = document.createElement('canvas').getContext('2d');
   function wrap(t, maxW, font) {
@@ -85,79 +86,362 @@
     if (cur) lines.push(cur);
     return lines.length ? lines : [''];
   }
-  function infoSvg(d, cols) {
-    var P = PALS[pal % PALS.length], one = cols === 1;
-    var W = one ? 440 : 1200, pad = one ? 20 : 48, inner = W - 2 * pad;
-    var FT = one ? 28 : 42, FS = one ? 16 : 20, FV = one ? 26 : 34, FH = one ? 19 : 22, FP = one ? 15 : 16, FF = one ? 13 : 15;
-    var rtl = lang === 'ar', anchor = 'start', x0 = rtl ? W - pad : pad;
-    var o = [];
-    function t(x, y, s, size, weight, fill) {
-      return '<text x="' + x + '" y="' + y + '" font-family="' + esc(FONT) + '" font-size="' + size + '" font-weight="' + (weight || 400) + '" fill="' + fill + '" text-anchor="' + anchor + '"' + (rtl ? ' direction="rtl"' : '') + '>' + esc(s) + '</text>';
+
+  /* ---------- colour maths: base-colour shift ---------- */
+  function hx2rgb(h) {
+    h = String(h).replace('#', '');
+    if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+    if (d) {
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+      h *= 60;
     }
-    function rect(x, y, w, h, r, fill, stroke) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '"' : '') + '/>'; }
-    function line(y) { return '<line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="' + P.line + '" stroke-width="2"/>'; }
+    return [h, s, l];
+  }
+  function hsl2hex(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    function t2(v) { v = Math.round((v + m) * 255); v = v < 0 ? 0 : v > 255 ? 255 : v; return ('0' + v.toString(16)).slice(-2); }
+    return '#' + t2(r) + t2(g) + t2(b);
+  }
+  function shiftHex(hex, deg) { if (!deg) return hex; var c = rgb2hsl.apply(null, hx2rgb(hex)); return hsl2hex(c[0] + deg, c[1], c[2]); }
+  function mixHex(a, b, t) {
+    var A = hx2rgb(a), B = hx2rgb(b), o = [];
+    for (var i = 0; i < 3; i++) o.push(Math.round(A[i] * (1 - t) + B[i] * t));
+    return '#' + o.map(function (v) { return ('0' + Math.max(0, Math.min(255, v)).toString(16)).slice(-2); }).join('');
+  }
+  function darkHex(hex, k) { var c = rgb2hsl.apply(null, hx2rgb(hex)); return hsl2hex(c[0], Math.min(1, c[1] * 1.05), Math.max(0.08, c[2] * (1 - (k || 0.2)))); }
+  var TONE = {
+    bg1: { d: [0.14, 0.26], l: [0.975, 0.45] },
+    bg2: { d: [0.10, 0.30], l: [0.950, 0.40] },
+    card: { d: [0.20, 0.18], l: [0.995, 0.30] },
+    edge: { d: [0.32, 0.22], l: [0.900, 0.40] },
+    shadow: { d: [0.05, 0.30], l: [0.800, 0.35] },
+    ink: { d: [0.95, 0.07], l: [0.130, 0.25] },
+    body: { d: [0.89, 0.09], l: [0.220, 0.30] },
+    mut: { d: [0.73, 0.11], l: [0.440, 0.28] },
+    acc: { d: [0.62, null], l: [0.700, null] }
+  };
+  function toneHex(hex, t, dir, kind) {
+    if (!t) return hex;
+    var tg = TONE[kind] || TONE.card, pair = dir < 0 ? tg.d : tg.l;
+    var c = rgb2hsl.apply(null, hx2rgb(hex));
+    c[2] = c[2] + (pair[0] - c[2]) * t;
+    if (pair[1] != null) c[1] = c[1] + (pair[1] - c[1]) * Math.min(1, t * 1.6);
+    return hsl2hex(c[0], c[1], Math.min(0.99, Math.max(0.02, c[2])));
+  }
+  function lumHex(hex) {
+    var c = hx2rgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) {
+    var la = lumHex(a), lb = lumHex(b), hi = Math.max(la, lb), lo = Math.min(la, lb);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+  function fitText(hex, a, b, target) {
+    if (contrast(hex, a) >= target && contrast(hex, b) >= target) return hex;
+    var c = rgb2hsl.apply(null, hx2rgb(hex)), up = (lumHex(a) + lumHex(b)) / 2 < 0.42;
+    var cur = c[2], step = up ? 0.035 : -0.035;
+    for (var i = 0; i < 28; i++) {
+      cur += step;
+      if (cur > 0.99 || cur < 0.02) break;
+      var t2 = hsl2hex(c[0], c[1], cur);
+      if (contrast(t2, a) >= target && contrast(t2, b) >= target) return t2;
+    }
+    return hsl2hex(c[0], c[1], up ? 0.99 : 0.02);
+  }
+  function palAt(i, deg, lvl) {
+    var n = PALETTES.length, P = PALETTES[((i % n) + n) % n];
+    var L0 = (lvl == null ? 50 : lvl), t = Math.abs(L0 - 50) / 50, dir = L0 < 50 ? 1 : -1;
+    if (!deg && !t) return P;
+    var o = {}, k;
+    for (k in P) o[k] = P[k];
+    function T2(c, kind) { return toneHex(shiftHex(c, kind === 'acc' ? deg : 0), t, dir, kind); }
+    o.acc = P.acc.map(function (c) { return T2(c, 'acc'); });
+    o.bg1 = T2(P.bg1, 'bg1');
+    o.bg2 = T2(P.bg2, 'bg2');
+    o.card = T2(P.card, 'card');
+    o.edge = toneHex(shiftHex(P.edge, deg * 0.35), t, dir, 'edge');
+    o.shadow = toneHex(shiftHex(P.shadow, deg), t, dir, 'shadow');
+    o.ink = fitText(T2(P.ink, 'ink'), o.card, o.bg1, 7);
+    o.body = fitText(T2(P.body, 'body'), o.card, o.bg1, 5.2);
+    o.mut = fitText(T2(P.mut, 'mut'), o.card, o.bg1, 3.9);
+    return o;
+  }
+
+  /* ---------- illustration library (clay set, chosen by the content) ---------- */
+  var ART = ['idea', 'money', 'growth', 'target', 'time', 'people', 'doc', 'shield', 'check'];
+  var ARTKEYS = {
+    idea: ['فكرة', 'أفكار', 'حل', 'حلول', 'ابتكار', 'رؤية', 'استراتيج', 'إبداع', 'فكر', 'idea', 'solution', 'strategy', 'vision', 'creative'],
+    money: ['مال', 'تكلفة', 'سعر', 'إيراد', 'ايراد', 'ربح', 'دخل', 'ميزانية', 'استثمار', 'جنيه', 'دولار', 'تمويل', 'قيمة', 'money', 'cost', 'price', 'revenue', 'budget', 'invest', 'income', 'profit'],
+    growth: ['نمو', 'زيادة', 'ارتفاع', 'تطور', 'تحسن', 'نسبة', 'معدل', 'توسع', 'growth', 'increase', 'rate', 'up', 'scale', 'expansion'],
+    target: ['هدف', 'أهداف', 'غاية', 'غرض', 'مستهدف', 'target', 'goal', 'objective', 'aim'],
+    time: ['وقت', 'موعد', 'جدول', 'ساعة', 'أسبوع', 'شهر', 'يوم', 'مرحلة', 'خطة', 'زمن', 'سنة', 'time', 'deadline', 'week', 'month', 'phase', 'schedule'],
+    people: ['فريق', 'عميل', 'عملاء', 'ناس', 'مجتمع', 'شركاء', 'تواصل', 'موظف', 'جمهور', 'مستخدم', 'team', 'customer', 'people', 'user', 'partner', 'community'],
+    doc: ['عقد', 'مستند', 'ورق', 'تقرير', 'قانون', 'سياسة', 'شروط', 'ملف', 'document', 'contract', 'report', 'policy', 'legal', 'file'],
+    shield: ['خطر', 'مخاطر', 'أمان', 'حماية', 'مشكلة', 'تحدي', 'تحديات', 'عقبة', 'risk', 'safety', 'security', 'challenge', 'problem'],
+    check: ['خطوة', 'خطوات', 'إجراء', 'تنفيذ', 'نتيجة', 'مكسب', 'step', 'action', 'result', 'done', 'check']
+  };
+  function artFor(txt, i) {
+    var s = String(txt || '').toLowerCase(), best = '', bestN = 0;
+    for (var k = 0; k < ART.length; k++) {
+      var keys = ARTKEYS[ART[k]], n = 0;
+      for (var j = 0; j < keys.length; j++) if (s.indexOf(keys[j]) >= 0) n += keys[j].length > 3 ? 2 : 1;
+      if (n > bestN) { bestN = n; best = ART[k]; }
+    }
+    return bestN ? best : ART[i % ART.length];
+  }
+  function clayArt(kind, P, acc, puck) {
+    var d = darkHex(acc, 0.22), w = '#ffffff', g = [], i2 = [];
+    if (puck === 'badge') {
+      g.push('<circle cx="50" cy="50" r="49" fill="' + mixHex(acc, P.card, 0.86) + '"/>');
+    } else if (puck) {
+      g.push('<g filter="url(#cl)"><circle cx="50" cy="50" r="47" fill="' + P.card + '" stroke="' + P.edge + '" stroke-width="2"/></g>');
+      g.push('<ellipse cx="44" cy="29" rx="26" ry="12" fill="' + w + '" opacity="' + (P.flat ? '.16' : '.40') + '"/>');
+    }
+    if (kind === 'money') {
+      i2.push('<ellipse cx="50" cy="74" rx="23" ry="7" fill="' + d + '"/>');
+      i2.push('<ellipse cx="50" cy="66" rx="23" ry="7" fill="' + acc + '"/>');
+      i2.push('<circle cx="50" cy="43" r="20" fill="' + acc + '"/>');
+      i2.push('<circle cx="50" cy="43" r="12" fill="none" stroke="' + w + '" stroke-width="4.5" opacity=".92"/>');
+    } else if (kind === 'growth') {
+      i2.push('<rect x="23" y="52" width="14" height="27" rx="6" fill="' + d + '"/>');
+      i2.push('<rect x="43" y="38" width="14" height="41" rx="6" fill="' + acc + '"/>');
+      i2.push('<rect x="63" y="24" width="14" height="55" rx="6" fill="' + d + '"/>');
+    } else if (kind === 'target') {
+      i2.push('<circle cx="50" cy="50" r="26" fill="none" stroke="' + d + '" stroke-width="7"/>');
+      i2.push('<circle cx="50" cy="50" r="15" fill="none" stroke="' + acc + '" stroke-width="7"/>');
+      i2.push('<circle cx="50" cy="50" r="5" fill="' + acc + '"/>');
+    } else if (kind === 'time') {
+      i2.push('<circle cx="50" cy="50" r="25" fill="none" stroke="' + acc + '" stroke-width="7"/>');
+      i2.push('<line x1="50" y1="50" x2="50" y2="33" stroke="' + d + '" stroke-width="5" stroke-linecap="round"/>');
+      i2.push('<line x1="50" y1="50" x2="63" y2="55" stroke="' + d + '" stroke-width="5" stroke-linecap="round"/>');
+      i2.push('<circle cx="50" cy="50" r="4" fill="' + d + '"/>');
+    } else if (kind === 'people') {
+      i2.push('<circle cx="37" cy="37" r="11" fill="' + d + '"/>');
+      i2.push('<circle cx="64" cy="42" r="9" fill="' + acc + '"/>');
+      i2.push('<path d="M18 76c0-12 8.5-20 19-20s19 8 19 20z" fill="' + d + '"/>');
+      i2.push('<path d="M52 76c0-10 6-16 13-16s13 6 13 16z" fill="' + acc + '"/>');
+    } else if (kind === 'doc') {
+      i2.push('<rect x="30" y="22" width="40" height="56" rx="7" fill="#ffffff" stroke="' + d + '" stroke-width="4"/>');
+      i2.push('<line x1="39" y1="37" x2="61" y2="37" stroke="' + acc + '" stroke-width="4.5" stroke-linecap="round"/>');
+      i2.push('<line x1="39" y1="48" x2="61" y2="48" stroke="' + acc + '" stroke-width="4.5" stroke-linecap="round"/>');
+      i2.push('<line x1="39" y1="59" x2="52" y2="59" stroke="' + d + '" stroke-width="4.5" stroke-linecap="round" opacity=".7"/>');
+    } else if (kind === 'shield') {
+      i2.push('<path d="M50 21l23 8v20c0 14-10 23-23 28-13-5-23-14-23-28V29z" fill="' + acc + '"/>');
+      i2.push('<path d="M39 49l8 9 15-17" stroke="' + w + '" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>');
+    } else if (kind === 'check') {
+      i2.push('<circle cx="50" cy="50" r="23" fill="' + acc + '"/>');
+      i2.push('<path d="M38 51l8 9 16-18" stroke="' + w + '" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>');
+    } else {
+      i2.push('<circle cx="50" cy="42" r="19" fill="' + acc + '"/>');
+      i2.push('<ellipse cx="44" cy="35" rx="7" ry="5" fill="' + w + '" opacity=".5"/>');
+      i2.push('<rect x="43" y="62" width="14" height="7" rx="3.5" fill="' + d + '"/>');
+      i2.push('<rect x="45" y="71" width="10" height="5" rx="2.5" fill="' + d + '"/>');
+      i2.push('<line x1="50" y1="13" x2="50" y2="19" stroke="' + d + '" stroke-width="4" stroke-linecap="round"/>');
+      i2.push('<line x1="25" y1="24" x2="30" y2="29" stroke="' + d + '" stroke-width="4" stroke-linecap="round"/>');
+      i2.push('<line x1="75" y1="24" x2="70" y2="29" stroke="' + d + '" stroke-width="4" stroke-linecap="round"/>');
+    }
+    var sc = puck === 'badge' ? 1.14 : (puck ? 1 : 1.22);
+    return g.join('') + '<g transform="translate(50,50) scale(' + sc + ') translate(-50,-50)">' + i2.join('') + '</g>';
+  }
+
+  /* ---------- clay infographic ---------- */
+  function infoSvg(d, cols) {
+    var P = palAt(pal, palHue, palL), one = cols === 1;
+    var W = one ? 440 : 1180, pad = one ? 18 : 44, inner = W - pad * 2;
+    var rtl = lang === 'ar', dir = rtl ? 'rtl' : 'ltr';
+    var x0 = rtl ? W - pad : pad;
+    var SZ = one
+      ? { k: 12.5, t: 27, s: 14, sn: 21, sl: 13.5, h: 18, b: 14, f: 11.5, r: 22, st: 88 }
+      : { k: 16, t: 38, s: 19, sn: 30, sl: 18, h: 25, b: 19, f: 15, r: 26, st: 128 };
+    var o = [];
+    function F(sz, w) { return (w || 400) + ' ' + sz + 'px ' + FONT; }
+    function T(x, yy, s, size, weight, fill, anchor) {
+      return '<text x="' + x + '" y="' + yy + '" font-family="' + esc(FONT) + '" font-size="' + size +
+        '" font-weight="' + (weight || 400) + '" fill="' + fill + '" text-anchor="' + (anchor || 'start') +
+        '" direction="' + dir + '">' + esc(s) + '</text>';
+    }
+    function card(x, yy, w, h, r) {
+      return '<g filter="url(#cl)"><rect x="' + x + '" y="' + yy + '" width="' + w + '" height="' + h + '" rx="' + r +
+        '" fill="' + P.card + '" stroke="' + P.edge + '" stroke-width="1"/></g>' +
+        '<rect x="' + (x + 2) + '" y="' + (yy + 2) + '" width="' + (w - 4) + '" height="' + Math.max(8, h * 0.4) +
+        '" rx="' + r + '" fill="url(#gloss)" opacity="' + (P.flat ? '.26' : '.55') + '"/>';
+    }
+    function coin(cx, cy, r, acc, txt) {
+      return '<g filter="url(#cl)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + acc + '"/></g>' +
+        '<circle cx="' + (cx - r * 0.22) + '" cy="' + (cy - r * 0.3) + '" r="' + (r * 0.52) + '" fill="#ffffff" opacity=".16"/>' +
+        T(cx, cy + r * 0.3, txt, Math.round(r * 0.9), 700, '#fff', 'middle');
+    }
+    function art(kind, x, yy, size, acc, puck) {
+      return '<g transform="translate(' + x + ',' + yy + ') scale(' + (size / 100) + ')">' + clayArt(kind, P, acc, puck) + '</g>';
+    }
 
     var title = String(d.title || '').trim(), sub = String(d.subtitle || '').trim();
-    var tLines = wrap(title, inner, '700 ' + FT + 'px ' + FONT).slice(0, 4);
-    var sLines = sub ? wrap(sub, inner, '400 ' + FS + 'px ' + FONT).slice(0, 3) : [];
-    var y = pad + FT + 6;
-    for (var i = 0; i < tLines.length; i++) { o.push(t(x0, y, tLines[i], FT, 700, P.ink)); y += FT * 1.2; }
-    for (var j = 0; j < sLines.length; j++) { y += FS * 0.4; o.push(t(x0, y, sLines[j], FS, 400, P.mut)); y += FS * 1.15; }
-    y += 14; o.push(line(y)); y += one ? 20 : 28;
+    var kick = String(d.kicker || '').trim();
+    var titleLines = title ? wrap(title, inner - 6, F(SZ.t, 700)).slice(0, 3) : [];
+    var subLines = sub ? wrap(sub, inner - 6, F(SZ.s)).slice(0, 3) : [];
 
-    var stats = (d.stats || []).filter(function (s2) { return s2 && (s2.v || s2.value); }).slice(0, 4);
+    var y = pad;
+    var heroS = one ? 84 : 104;
+    o.push(art(artFor(title + ' ' + sub, 0), Math.round((W - heroS) / 2), y, heroS, P.acc[0], true));
+    y += heroS + (one ? 14 : 20);
+
+    if (kick) {
+      var kLine = wrap(kick, inner - 40, F(SZ.k, 600))[0];
+      var kDot = Math.round(SZ.k * 0.42);
+      y += Math.round(SZ.k * 1.6);
+      o.push('<circle cx="' + (rtl ? x0 - kDot : x0 + kDot) + '" cy="' + (y - Math.round(SZ.k * 0.42)) + '" r="' + kDot + '" fill="' + P.acc[0] + '"/>');
+      o.push(T(rtl ? x0 - kDot * 2 - 10 : x0 + kDot * 2 + 10, y, kLine, SZ.k, 600, P.acc[0], 'start'));
+      y += one ? 10 : 14;
+    }
+    titleLines.forEach(function (l) { y += SZ.t * 1.2; o.push(T(x0, y - SZ.t * 0.28, l, SZ.t, 700, P.ink)); });
+    subLines.forEach(function (l) { y += SZ.s * 1.35; o.push(T(x0, y - SZ.s * 0.28, l, SZ.s, 400, P.mut)); });
+    y += one ? 14 : 22;
+
+    var stats = (d.stats || []).filter(function (s) { return s && (s.v || s.value); }).slice(0, 4);
     if (stats.length) {
-      var gap = one ? 10 : 16, cw = (inner - gap * (stats.length - 1)) / stats.length, ch = one ? 92 : 116;
-      for (var k = 0; k < stats.length; k++) {
-        var cx = rtl ? (W - pad - cw * (k + 1) - gap * k) : (pad + cw * k + gap * k);
-        o.push(rect(cx, y, cw, ch, 16, P.card, P.line));
-        var sv = String(stats[k].v || stats[k].value || ''), sl = String(stats[k].l || stats[k].label || '');
-        var tx = rtl ? cx + cw - (one ? 12 : 20) : cx + (one ? 12 : 20);
-        o.push(t(tx, y + ch * 0.46, sv, FV, 700, P.acc[k % P.acc.length]));
-        var slL = wrap(sl, cw - (one ? 24 : 40), '400 ' + (one ? 12 : 16) + 'px ' + FONT).slice(0, 2);
-        for (var m = 0; m < slL.length; m++) o.push(t(tx, y + ch * 0.72 + m * (one ? 15 : 20), slL[m], one ? 12 : 16, 400, P.mut));
-      }
-      y += ch + (one ? 16 : 24);
-    }
-
-    var secs = (d.sections || []).filter(function (s2) { return s2 && (s2.h || s2.heading) && (s2.pts || s2.points || []).length; }).slice(0, 8);
-    if (secs.length) {
-      var cols2 = one ? 1 : 2, gap2 = one ? 12 : 20, cw2 = (inner - gap2 * (cols2 - 1)) / cols2, hp = one ? 16 : 24;
-      var heights = [], cards = [];
-      for (var n = 0; n < secs.length; n++) {
-        var s3 = secs[n], head = String(s3.h || s3.heading || ''), pts = (s3.pts || s3.points || []).slice(0, 6).map(String);
-        var hL = wrap(head, cw2 - hp * 2 - 24, '700 ' + FH + 'px ' + FONT).slice(0, 2), pL = [], h = hp + hL.length * FH * 1.35 + 4;
-        for (var q = 0; q < pts.length; q++) { var wl = wrap(pts[q], cw2 - hp * 2 - 24, '400 ' + FP + 'px ' + FONT).slice(0, 5); pL.push(wl); h += wl.length * FP * 1.5 + 12; }
-        h += hp - 6; heights.push(h); cards.push({ h: head, hL: hL, pL: pL, i: n });
-      }
-      var colY = [y, y];
-      for (var c2 = 0; c2 < cards.length; c2++) {
-        var ci = cols2 === 1 ? 0 : (colY[0] <= colY[1] ? 0 : 1);
-        var card = cards[c2], cx2 = rtl ? (W - pad - cw2 * (ci + 1) - gap2 * ci) : (pad + cw2 * ci + gap2 * ci);
-        var cy = colY[ci], ac = P.acc[card.i % P.acc.length];
-        o.push(rect(cx2, cy, cw2, heights[c2], 16, P.card, P.line));
-        o.push('<rect x="' + (rtl ? cx2 + cw2 - 6 : cx2) + '" y="' + (cy + 14) + '" width="6" height="' + Math.max(20, heights[c2] - 28) + '" rx="3" fill="' + ac + '"/>');
-        var tx2 = rtl ? cx2 + cw2 - hp : cx2 + hp, ty = cy + hp + FH;
-        for (var h1 = 0; h1 < card.hL.length; h1++) { o.push(t(tx2, ty, card.hL[h1], FH, 700, P.ink)); ty += FH * 1.35; }
-        ty += 6;
-        for (var p1 = 0; p1 < card.pL.length; p1++) {
-          var px = rtl ? tx2 + 9 : tx2 - 9;
-          o.push('<circle cx="' + px + '" cy="' + (ty - FP * 0.35) + '" r="' + (one ? 3 : 3.5) + '" fill="' + ac + '"/>');
-          for (var l1 = 0; l1 < card.pL[p1].length; l1++) { o.push(t(tx2, ty, card.pL[p1][l1], FP, 400, P.ink)); ty += FP * 1.5; }
-          ty += 12;
+      var per = one ? Math.min(2, stats.length) : Math.min(4, stats.length);
+      var gap = one ? 10 : 18, cw = (inner - gap * (per - 1)) / per;
+      for (var i = 0; i < stats.length; i += per) {
+        var row = stats.slice(i, i + per);
+        for (var j = 0; j < row.length; j++) {
+          var cx = rtl ? (x0 - cw * (j + 1) - gap * j) : (pad + cw * j + gap * j);
+          var s2 = row[j];
+          o.push(card(cx, y, cw, SZ.st, SZ.r));
+          var acc = P.acc[j % P.acc.length], rr = one ? 24 : 34;
+          var ccx = rtl ? cx + cw - (one ? 38 : 52) : cx + (one ? 38 : 52);
+          o.push(coin(ccx, y + SZ.st / 2, rr, acc, String(s2.v || s2.value || '')));
+          var lbl = String(s2.l || s2.label || '');
+          var ll = wrap(lbl, one ? (cw - 96) : (cw - 130), F(SZ.sl, 600)).slice(0, 3);
+          var lx = rtl ? ccx - rr - 12 : ccx + rr + 12;
+          ll.forEach(function (l, k) {
+            o.push(T(lx, y + SZ.st / 2 + (k - (ll.length - 1) / 2) * (SZ.sl * 1.35) + SZ.sl * 0.35, l, SZ.sl, 600, P.body, rtl ? 'end' : 'start'));
+          });
         }
-        colY[ci] = cy + heights[c2] + gap2;
+        y += SZ.st + (one ? 10 : 16);
       }
-      y = Math.max(colY[0], colY[1]) + 2;
+      y += one ? 4 : 8;
     }
 
-    var foot = String(d.footer || '').trim() || T('credit');
-    y += 16; o.push(line(y)); y += FF + 12;
-    o.push(t(x0, y, foot, FF, 400, P.mut));
-    y += pad;
+    var secs = (d.sections || []).filter(function (s) { return s && (s.h || s.heading) && (s.pts || s.points || []).length; }).slice(0, 8);
+    var gapY = one ? 10 : 16;
 
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + Math.round(y) + '" width="' + W + '" height="' + Math.round(y) + '" style="width:100%;max-width:100%;height:auto;display:block;border-radius:14px">' +
-      rect(0, 0, W, Math.round(y), 0, P.bg) + o.join('') + '</svg>';
+    function secCard(x, yy, w, s3, idx) {
+      var head = String(s3.h || s3.heading || ''), pts = (s3.pts || s3.points || []).slice(0, 6).map(String);
+      var acc = P.acc[(idx + 1) % P.acc.length];
+      var ic = one ? 54 : 52, icg = one ? 12 : 12;
+      var headW = w - (one ? 40 : 56) - ic - icg;
+      var hl = wrap(head, headW, F(SZ.h, 700)).slice(0, 2);
+      var rows = pts.map(function (p) { return wrap(p, w - (one ? 74 : 104), F(SZ.b)).slice(0, 4); });
+      var artEnd = (one ? 14 : 16) + ic + (one ? 6 : 8);
+      var h = Math.max((one ? 26 : 34) + hl.length * SZ.h * 1.34 + (one ? 4 : 8), artEnd);
+      rows.forEach(function (r) { h += r.length * SZ.b * 1.5 + (one ? 8 : 12); });
+      h += one ? 6 : 10;
+      var g = [card(x, yy, w, h, SZ.r)];
+      var bx = rtl ? x + w - (one ? 10 : 14) : x + (one ? 2 : 6);
+      g.push('<rect x="' + bx + '" y="' + (yy + 12) + '" width="' + (one ? 8 : 10) + '" height="' + (h - 24) + '" rx="5" fill="' + acc + '"/>');
+      var tx = rtl ? x + w - (one ? 26 : 34) : x + (one ? 26 : 34);
+      var icy = yy + (one ? 14 : 16);
+      var icx = rtl ? x + (one ? 12 : 14) : x + w - ic - (one ? 12 : 14);
+      g.push(art(artFor(head + ' ' + pts.join(' '), idx), icx, icy, ic, acc, false));
+      var cy = yy + (one ? 26 : 34);
+      hl.forEach(function (l) { g.push(T(tx, cy, l, SZ.h, 700, P.ink)); cy += SZ.h * 1.34; });
+      cy += one ? 4 : 8;
+      cy = Math.max(cy, icy + ic + (one ? 6 : 8));
+      rows.forEach(function (r) {
+        var dx = rtl ? tx - (one ? 8 : 10) : tx + (one ? 8 : 10);
+        g.push('<g filter="url(#cl)"><circle cx="' + dx + '" cy="' + (cy - (one ? 4 : 6)) + '" r="' + (one ? 5.5 : 7) + '" fill="' + acc + '"/></g>');
+        var bxp = rtl ? tx - (one ? 22 : 30) : tx + (one ? 22 : 30);
+        r.forEach(function (l) { cy += SZ.b * 1.5; g.push(T(bxp, cy - SZ.b * 0.35, l, SZ.b, 400, P.body)); });
+        cy += one ? 8 : 12;
+      });
+      return { svg: g.join(''), h: h };
+    }
+
+    if (secs.length) {
+      if (one) {
+        secs.forEach(function (s3, i) {
+          var c = secCard(pad, y, inner, s3, i);
+          o.push(c.svg); y += c.h + gapY;
+        });
+      } else {
+        var cgap = 18, cw2 = (inner - cgap) / 2, top = y, colY = [top, top];
+        secs.forEach(function (s3, i) {
+          var col = colY[0] <= colY[1] ? 0 : 1;
+          var cx2 = rtl ? (W - pad - cw2 * (col + 1) - cgap * col) : (pad + cw2 * col + cgap * col);
+          var c = secCard(cx2, colY[col], cw2, s3, i);
+          o.push(c.svg); colY[col] += c.h + gapY;
+        });
+        y = Math.max(colY[0], colY[1]);
+      }
+    }
+
+    y += one ? 6 : 12;
+    o.push('<line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="' + P.edge + '" stroke-width="1"/>');
+    var foot = String(d.footer || 'مصنوع من أجل كريم مكي');
+    o.push(T(x0, y + (one ? 22 : 30), foot, SZ.f, 400, P.mut));
+    y += one ? 34 : 46;
+
+    var H = Math.round(y);
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:100%;height:auto">' +
+      '<defs>' +
+        '<filter id="cl" x="-20%" y="-30%" width="140%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="' + P.shadow + '" flood-opacity="0.20"/></filter>' +
+        '<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + P.bg1 + '"/><stop offset="1" stop-color="' + P.bg2 + '"/></linearGradient>' +
+        '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+        '<radialGradient id="vig" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="' + (P.flat ? '#ffffff' : '#fff8e6') + '" stop-opacity="' + (P.flat ? '.10' : '.9') + '"/><stop offset="1" stop-color="' + (P.flat ? '#ffffff' : '#fff8e6') + '" stop-opacity="0"/></radialGradient>' +
+        '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>' +
+      '</defs>' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#bg)"/>' +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#vig)"/>' +
+      o.join('') +
+      '<rect x="0" y="0" width="' + W + '" height="' + H + '" filter="url(#grain)" opacity="' + (P.flat ? '0.035' : '0.05') + '" style="mix-blend-mode:multiply"/>' +
+      '</svg>';
+  }
+
+  /* ---------- palette control ---------- */
+  function renderPalRow() {
+    var box = el('palRow'); if (!box) return;
+    var h = '<div class="prow"><span class="plbl">' + esc(T('pal')) + '</span>';
+    for (var i = 0; i < PALETTES.length; i++) {
+      var p = palAt(i, palHue, palL), on = pal === i;
+      h += '<button type="button" class="psw' + (on ? ' on' : '') + '" data-p="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="dots">' + p.acc.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span>' +
+        '<b>' + esc(PALETTES[i].names[lang] || PALETTES[i].names.ar) + '</b></button>';
+    }
+    h += '</div>';
+    h += '<label class="phue" for="palL"><span class="plbl">' + esc(T('tone')) + '</span><em>' + esc(T('lighter')) + '</em>' +
+      '<input type="range" id="palL" min="0" max="100" step="2" value="' + palL + '" aria-label="' + esc(T('tone')) + '"><em>' + esc(T('darker')) + '</em></label>';
+    h += '<label class="phue" for="palHue"><span class="plbl">' + esc(T('baseCol')) + '</span>' +
+      '<input type="range" id="palHue" min="-45" max="45" step="3" value="' + palHue + '" aria-label="' + esc(T('baseCol')) + '"></label>';
+    box.innerHTML = h;
+  }
+  function refreshDots() {
+    var rows = document.querySelectorAll('#palRow .psw .dots');
+    for (var i = 0; i < rows.length && i < PALETTES.length; i++) {
+      var ch = rows[i].children, p = palAt(i, palHue, palL);
+      for (var j = 0; j < ch.length; j++) ch[j].style.background = p.acc[j];
+    }
+  }
+  function setPal(i) {
+    pal = (i + PALETTES.length) % PALETTES.length;
+    saveShell(); renderPalRow(); renderInfo();
+  }
+  function setHue(v) {
+    palHue = Math.max(-45, Math.min(45, parseInt(v, 10) || 0));
+    saveShell(); refreshDots(); renderInfo();
+  }
+  function setTone(v) {
+    var n = parseInt(v, 10);
+    palL = isNaN(n) ? 50 : Math.max(0, Math.min(100, n));
+    saveShell(); refreshDots(); renderInfo();
   }
 
   function renderInfo() {
@@ -178,7 +462,7 @@
     im.onload = function () {
       var w = im.width || 1200, h = im.height || 800, s = Math.min(2, 4000 / Math.max(w, h));
       var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
-      var x = c.getContext('2d'); x.fillStyle = PALS[pal % PALS.length].bg; x.fillRect(0, 0, c.width, c.height); x.scale(s, s); x.drawImage(im, 0, 0);
+      var x = c.getContext('2d'); x.fillStyle = palAt(pal, palHue, palL).bg1; x.fillRect(0, 0, c.width, c.height); x.scale(s, s); x.drawImage(im, 0, 0);
       c.toBlob(function (bl) { download('infographic.png', 'image/png', bl); if (cb) setTimeout(cb, 600); }, 'image/png');
     };
     im.onerror = function () { if (cb) cb(); };
@@ -269,9 +553,12 @@
       if (o.lang === 'ar' || o.lang === 'en' || o.lang === 'fr') shell.lang = o.lang;
       if (o.style === 'clay' || o.style === 'classic' || o.style === 'paper') shell.style = o.style;
       if (o.modePref === 'day' || o.modePref === 'night' || o.modePref === 'auto') shell.modePref = o.modePref;
+      if (typeof o.pal === 'number' && o.pal >= 0 && o.pal < PALETTES.length) pal = o.pal;
+      if (typeof o.hue === 'number' && o.hue >= -45 && o.hue <= 45) palHue = o.hue;
+      if (typeof o.light === 'number' && o.light >= 0 && o.light <= 100) palL = o.light;
     } catch (e) { /* ignore */ }
   }
-  function saveShell() { try { localStorage.setItem(SK, JSON.stringify({ tab: shell.tab, lang: shell.lang, modePref: shell.modePref, style: shell.style })); } catch (e) { /* ignore */ } }
+  function saveShell() { try { localStorage.setItem(SK, JSON.stringify({ tab: shell.tab, lang: shell.lang, modePref: shell.modePref, style: shell.style, pal: pal, hue: palHue, light: palL })); } catch (e) { /* ignore */ } }
   function resolvedMode() {
     if (shell.modePref === 'auto') { try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'; } catch (e) { return 'day'; } }
     return shell.modePref;
@@ -404,6 +691,7 @@
     var q = el('q'); if (q) { q.placeholder = T('searchPh'); q.setAttribute('aria-label', T('searchPh')); }
     var qc = el('qClear'); if (qc) qc.setAttribute('aria-label', T('qClear'));
     var pb = el('pasteBox'); if (pb) pb.placeholder = T('pastePh');
+    renderPalRow();
   }
 
   /* ---------- sections, tabs, search ---------- */
@@ -690,6 +978,18 @@
       else if (k === 'json') downloadFile('mindmap.json', 'application/json;charset=utf-8', JSON.stringify(m, null, 1));
       else if (k === 'md') downloadFile('mindmap.md', 'text/markdown;charset=utf-8', mdOut(m));
     });
+    var pr = el('palRow');
+    if (pr) {
+      pr.addEventListener('click', function (e) {
+        var t = e.target, b = null;
+        while (t && t !== pr) { if (t.getAttribute && t.getAttribute('data-p') !== null) { b = t; break; } t = t.parentNode; }
+        if (b) { e.preventDefault(); setPal(parseInt(b.getAttribute('data-p'), 10) || 0); }
+      });
+      pr.addEventListener('input', function (e) {
+        var t = e.target; if (!t || !t.id) return;
+        if (t.id === 'palL') setTone(t.value); else if (t.id === 'palHue') setHue(t.value);
+      });
+    }
     window.addEventListener('resize', function () {
       clearTimeout(rt);
       rt = setTimeout(function () { renderInfo(); if (mapApp) rebuildMap(); }, 400);
