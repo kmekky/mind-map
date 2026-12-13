@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   var AI_EP = 'https://ai.mekkycs.com/';
-  var AI_TOKEN = 'mm_ff7def51bd79508c2413116bce7accb5';
   var KEY = 'mindmap-karim.v1';
   var FONT = '"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,Arial,sans-serif';
 
@@ -29,7 +28,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- AI call ---------- */
-  var AI_WAIT = 25000;
+  var AI_WAIT = 70000;
   function aiCall(op, text, name, cb, lateCb) {
     var body = JSON.stringify({ op: op, text: String(text).slice(0, 120000), lang: lang, name: name || '' });
     var done = false, late = false;
@@ -40,7 +39,7 @@
     }
     try {
       if (/[?&]fail=1/.test(location.search)) { return end(new Error('simulated')); }
-      fetch(AI_EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8', 'X-MM-Token': AI_TOKEN }, body: body, redirect: 'follow' })
+      fetch(AI_EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' })
         .then(function (r) { return r.text(); })
         .then(function (t) {
           var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
