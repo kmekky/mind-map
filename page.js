@@ -663,36 +663,37 @@
     ar: { ttl: 'خريطة ذهنية وإنفوجرافيك', menu: 'القائمة', searchPh: 'بحث في الصفحة…', qClear: 'مسح البحث',
       tab_map: 'الخريطة الذهنية', tab_info: 'الإنفوجرافيك',
       secConvert: 'التحويل', secMap: 'الخريطة', secInfo: 'الإنفوجرافيك', secExport: 'تصدير',
-      all: 'عرض كل شيء', langP: 'تفضيلات اللغة', lookP: 'تفضيلات المظهر', printP: 'طباعة', share: 'مشاركة',
+      all: 'عرض كل شيء', langP: 'اللغة', lookP: 'تفضيلات المظهر', printP: 'الطباعة', share: 'المشاركة',
       modeL: 'الوضع', day: 'نهاري', night: 'ليلي', auto: 'تلقائي',
       styleL: 'النمط', clay: 'صلصالي', classic: 'كلاسيكي', paper: 'ورقي',
       copyLink: 'نسخ الرابط', shareNow: 'مشاركة…', copied: 'تم نسخ الرابط',
       hint: 'الصق النص أو ارفع مستندًا ثم اضغط حوّل. يقبل docx و PDF النصي و txt.', axisLbl: 'المحور', sumAxes: 'ملخص في {n} محاور',
-      noMap: 'لا توجد خريطة بعد. حوّل نصًا أو مستندًا أولًا.', noRes: 'لا نتائج مطابقة.', results: 'الأقسام المطابقة',
+      noMap: 'لا توجد خريطة بعد. حوّل نصًا أو مستندًا أولًا.', noRes: 'لا توجد نتائج مطابقة.', results: 'نتيجة',
       clearAll: 'مسح الكل', nodesW: 'عقدة', credit: 'مصنوع من أجل كريم مكي', busyShort: 'جارٍ التحويل…', pct: '٪' },
     en: { ttl: 'Mind map & infographic', menu: 'Menu', searchPh: 'Search the page…', qClear: 'Clear search',
       tab_map: 'Mind map', tab_info: 'Infographic',
       secConvert: 'Convert', secMap: 'Map', secInfo: 'Infographic', secExport: 'Export',
-      all: 'Show everything', langP: 'Language preferences', lookP: 'Appearance preferences', printP: 'Print', share: 'Share',
+      all: 'Show everything', langP: 'Language', lookP: 'Appearance preferences', printP: 'Print', share: 'Share',
       modeL: 'Mode', day: 'Day', night: 'Night', auto: 'Auto',
       styleL: 'Style', clay: 'Clay', classic: 'Classic', paper: 'Paper',
       copyLink: 'Copy link', shareNow: 'Share…', copied: 'Link copied',
       hint: 'Paste the text or upload a document, then press Convert. Accepts docx, text PDF and txt.', axisLbl: 'Axis', sumAxes: 'A summary in {n} axes',
-      noMap: 'No map yet. Convert a text or a document first.', noRes: 'No matching results.', results: 'Matching sections',
+      noMap: 'No map yet. Convert a text or a document first.', noRes: 'No matching results.', results: 'results',
       clearAll: 'Clear all', nodesW: 'nodes', credit: 'Made for Karim Mekky', busyShort: 'Converting…', pct: '%' },
     fr: { ttl: 'Carte mentale et infographie', menu: 'Menu', searchPh: 'Rechercher dans la page…', qClear: 'Effacer la recherche',
       tab_map: 'Carte mentale', tab_info: 'Infographie',
       secConvert: 'Convertir', secMap: 'Carte', secInfo: 'Infographie', secExport: 'Exporter',
-      all: 'Tout afficher', langP: 'Préférences de langue', lookP: "Préférences d'apparence", printP: 'Imprimer', share: 'Partager',
+      all: 'Tout afficher', langP: 'Langue', lookP: "Préférences d'apparence", printP: 'Imprimer', share: 'Partager',
       modeL: 'Mode', day: 'Jour', night: 'Nuit', auto: 'Auto',
       styleL: 'Style', clay: 'Argile', classic: 'Classique', paper: 'Papier',
       copyLink: 'Copier le lien', shareNow: 'Partager…', copied: 'Lien copié',
       hint: 'Collez le texte ou téléversez un document, puis lancez la conversion. Formats : docx, PDF texte et txt.', axisLbl: 'Axe', sumAxes: 'Un résumé en {n} axes',
-      noMap: "Pas encore de carte. Convertissez d'abord un texte ou un document.", noRes: 'Aucun résultat.', results: 'Sections correspondantes',
+      noMap: "Pas encore de carte. Convertissez d'abord un texte ou un document.", noRes: 'Aucun résultat.', results: 'résultats',
       clearAll: 'Tout effacer', nodesW: 'nœuds', credit: 'Fait pour Karim Mekky', busyShort: 'Conversion…', pct: '%' }
   };
   Object.keys(L2).forEach(function (k) { if (!L[k]) L[k] = {}; for (var j in L2[k]) L[k][j] = L2[k][j]; });
 
+  var ALLSEC = ['convert', 'map', 'info', 'export'];
   var SECTIONS = { map: ['convert', 'map', 'export'], info: ['convert', 'info', 'export'] };
   var SECLAB = { convert: 'secConvert', map: 'secMap', info: 'secInfo', export: 'secExport' };
   var SK = 'mindmap-shell.v1';
@@ -798,6 +799,7 @@
   function msg(t) { toast(t); }
   function openMenu(v) {
     shell.open = v; el('menu').hidden = !v;
+    if (v) { var mm = el('menu'); if (mm) mm.scrollTop = 0; }
     el('btnMenu').setAttribute('aria-expanded', v ? 'true' : 'false');
     el('menuLbl').textContent = T('menu');
   }
@@ -882,7 +884,7 @@
       var n = 0;
       for (var k = 0; k < list.length; k++) if (!list[k].hidden) n++;
       qc.hidden = !(q && n > 0);
-      qc.textContent = (q && n > 0) ? (T('results') + ': ' + n) : '';
+      qc.textContent = (q && n > 0) ? (n + ' ' + T('results')) : '';
     }
     clearMarks(el('panes'));
     if (q) {
@@ -1106,7 +1108,7 @@
       e.stopPropagation();
       var b = e.target.closest ? e.target.closest('button[data-m]') : null; if (!b) return;
       var a = b.getAttribute('data-m'), v = b.getAttribute('data-v');
-      if (a === 'sec') { shell.filter = (shell.filter === v ? null : v); shell.open = null; openMenu(null); }
+      if (a === 'sec') { if ((v === 'map' || v === 'info') && shell.tab !== v) shell.tab = v; shell.filter = (shell.filter === v ? null : v); shell.open = null; openMenu(null); }
       else if (a === 'all') { shell.filter = null; shell.open = null; openMenu(null); }
       else if (a === 'tog') shell.open = (shell.open === v ? null : v);
       else if (a === 'lang') { setLang(v); shell.open = null; }
@@ -1132,6 +1134,7 @@
     });
     var q = el('q');
     var sBtn = el('btnSearch'), sRow = el('srow');
+    if (sRow) sRow.hidden = false;
     function setSearch(open) {
       if (!sRow || !sBtn) return;
       sRow.hidden = !open;
