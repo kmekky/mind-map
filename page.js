@@ -1111,7 +1111,7 @@
       if (a === 'sec') { if ((v === 'map' || v === 'info') && shell.tab !== v) shell.tab = v; shell.filter = (shell.filter === v ? null : v); shell.open = null; openMenu(null); }
       else if (a === 'all') { shell.filter = null; shell.open = null; openMenu(null); }
       else if (a === 'tog') shell.open = (shell.open === v ? null : v);
-      else if (a === 'lang') { setLang(v); shell.open = null; }
+      else if (a === 'lang') { setLang(v); shell.open = null; openMenu(null); }
       else if (a === 'mode') setMode(v);
       else if (a === 'style') setStyle(v);
       else if (a === 'copy') { copyText(location.href); shell.open = null; }
